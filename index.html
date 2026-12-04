@@ -46,8 +46,13 @@
         </div>
 
         <div class="saldo-destaque">
-            <div class="saldo-label">Saldo em contas</div>
-            <div class="saldo-valor" id="saldo-total-valor">R$ 0,00</div>
+            <div class="saldo-topo">
+                <div>
+                    <div class="saldo-label">Saldo em contas</div>
+                    <div class="saldo-valor" id="saldo-total-valor">R$ 0,00</div>
+                </div>
+                <div class="saldo-sparkline"><canvas id="grafico-saldo-sparkline"></canvas></div>
+            </div>
             <div class="resumo-linha">
                 <div class="resumo-item receita"><div class="label">Receitas</div><div class="valor" id="total-receitas-mes">R$ 0,00</div></div>
                 <div class="resumo-item despesa"><div class="label">Despesas</div><div class="valor" id="total-despesas-mes">R$ 0,00</div></div>
@@ -78,6 +83,18 @@
         <div class="card" id="card-fixas">
             <div class="card-header"><h3>🔁 Fixas do mês</h3></div>
             <div id="fixas-conteudo"></div>
+        </div>
+
+        <!-- REPETIR ÚLTIMO GASTO -->
+        <div class="card" id="card-repetir-gasto">
+            <div class="card-header"><h3>⚡ Repetir último gasto</h3></div>
+            <div id="repetir-gasto-conteudo"></div>
+        </div>
+
+        <!-- LANÇAMENTOS RÁPIDOS -->
+        <div class="card" id="card-atalhos">
+            <div class="card-header"><h3>⚡ Lançamentos rápidos</h3></div>
+            <div id="atalhos-conteudo"></div>
         </div>
 
         <div class="card">
@@ -389,6 +406,31 @@
         <label>Data do primeiro vencimento</label>
         <input type="date" id="emp-data">
         <button id="salvar-emprestimo" style="background: #059669;">Criar Empréstimo</button>
+    </div>
+</div>
+
+<!-- MODAL ATALHO (lançamento rápido) -->
+<div class="modal-overlay" id="modal-atalho">
+    <div class="modal">
+        <div style="display: flex; justify-content: space-between;">
+            <h2>⚡ Novo atalho</h2>
+            <button id="fechar-modal-atalho" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
+        </div>
+        <p style="margin-bottom: 16px; color: #6b7280;">Salve um gasto ou receita de sempre e lance com um toque no dashboard, sempre com a data de hoje.</p>
+        <label>Descrição</label>
+        <input type="text" id="atalho-descricao" placeholder="Ex: Coxinha, Marmita, Bico">
+        <label>Valor</label>
+        <input type="text" id="atalho-valor" class="moeda" placeholder="R$ 0,00">
+        <label>Tipo</label>
+        <select id="atalho-tipo">
+            <option value="despesa">📉 Despesa</option>
+            <option value="receita">📈 Receita</option>
+        </select>
+        <label>Conta</label>
+        <select id="atalho-conta" style="background: #f3f4f6; border: none;"></select>
+        <label>Categoria</label>
+        <select id="atalho-categoria" style="background: #f3f4f6; border: none;"></select>
+        <button id="salvar-atalho" style="background: #059669; margin-top: 16px;">Salvar atalho</button>
     </div>
 </div>
 

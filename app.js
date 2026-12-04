@@ -1,8 +1,8 @@
-// Meu Dinheiro v3.13.0 — lógica central. Firebase é opcional e carregado
+// Meu Dinheiro v3.17.0 — lógica central. Firebase é opcional e carregado
 // dinamicamente; sem ele o app funciona 100% offline com o banco local.
 (function(){
     "use strict";
-    const APP_VERSION = '3.13.0';
+    const APP_VERSION = '3.18.0';
     const DB_KEY = 'meu-dinheiro-db-v1';
     console.log('Meu Dinheiro v' + APP_VERSION);
 
@@ -34,7 +34,9 @@
     let chartInstance = null;
     let planejamentoChartInstance = null;
     let evolucaoChartInstance = null;
+    let sparklineChartInstance = null;
     let metaEconomia = null;
+    let atalhos = []; // Lançamentos rápidos: { id, descricao, valor, tipo, contaId, categoria }
     let buscaTransacoes = '';
     let modoMeta = 'criar';
     let currentUser = null;
@@ -61,6 +63,19 @@
         clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(-50%) translateY(20px)'; }, 2600);
     }
 
+    // Atalho válido: descrição, valor positivo, tipo despesa/receita, conta e categoria.
+    // Itens inválidos (de backup antigo ou corrompido) são descartados na leitura.
+    function normalizarAtalho(a) {
+        if (!a || typeof a !== 'object') return null;
+        const descricao = String(a.descricao || '').trim();
+        const valor = Math.round((Number(a.valor) || 0) * 100) / 100;
+        if (!descricao || !(valor > 0)) return null;
+        if (a.tipo !== 'despesa' && a.tipo !== 'receita') return null;
+        if (typeof a.contaId !== 'string' || !a.contaId) return null;
+        if (typeof a.categoria !== 'string' || !a.categoria) return null;
+        return { id: String(a.id || gerarId()), descricao, valor, tipo: a.tipo, contaId: a.contaId, categoria: a.categoria };
+    }
+
     // ---------- BANCO DE DADOS LOCAL (chave única versionada) ----------
     function carregarLocal() {
         try {
@@ -75,6 +90,7 @@
                     if (Array.isArray(db.categorias) && db.categorias.length) categorias = db.categorias;
                     if (db.preferencias) preferencias = Object.assign({ tema: 'auto', paleta: 'verde', cor: '#059669' }, db.preferencias);
                     if (db.metaEconomia && typeof db.metaEconomia === 'object' && Number(db.metaEconomia.alvo) > 0) metaEconomia = db.metaEconomia;
+                    if (Array.isArray(db.atalhos)) atalhos = db.atalhos.map(normalizarAtalho).filter(Boolean);
                 }
             } else {
                 // Migração das chaves antigas, sem apagá-las.
@@ -92,7 +108,7 @@
     }
     function salvarLocal() {
         try {
-            localStorage.setItem(DB_KEY, JSON.stringify({ versao: APP_VERSION, contas, transacoes, emprestimos, orcamentos, categorias, preferencias, metaEconomia, atualizadoEm: new Date().toISOString() }));
+            localStorage.setItem(DB_KEY, JSON.stringify({ versao: APP_VERSION, contas, transacoes, emprestimos, orcamentos, categorias, preferencias, metaEconomia, atalhos, atualizadoEm: new Date().toISOString() }));
         } catch (e) { console.warn('Salvar local:', e); toast('Não consegui salvar os dados no aparelho.'); }
     }
 
@@ -106,6 +122,9 @@
         document.body.classList.toggle('dark-theme', !!modo);
         const sel = getEl('select-tema'); if (sel) sel.value = preferencias.tema || 'auto';
         document.querySelectorAll('.paleta-btn').forEach(b => { b.textContent = b.dataset.paleta === preferencias.paleta ? '✓' : ''; });
+        // Os gráficos guardam as cores de quando foram desenhados: redesenha com
+        // as cores do tema atual (texto claro no escuro, escuro no claro).
+        if (typeof renderizarEvolucaoMensal === 'function') { renderizarEvolucaoMensal(); renderizarDespesasPorCategoria(); renderizarSparklineSaldo(); }
     }
 
     // ---------- MÁSCARAS ----------
@@ -308,10 +327,34 @@
         }
         canvas.style.display = 'block'; vazio.style.display = 'none';
         if (evolucaoChartInstance) evolucaoChartInstance.destroy();
+        const escuro = document.body.classList.contains('dark-theme');
+        const corTextoGrafico = escuro ? '#b0bec5' : '#666666';
         evolucaoChartInstance = new Chart(canvas, { type: 'line', data: { labels: ev.labels, datasets: [
             { label: 'Receitas', data: ev.receitas, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)', fill: true, tension: 0.35, pointRadius: 3 },
             { label: 'Despesas', data: ev.despesas, borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.08)', fill: true, tension: 0.35, pointRadius: 3 }
-        ] }, options: { responsive: true, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (ctx) => ' ' + ctx.dataset.label + ': ' + formatarMoeda(ctx.parsed.y) } } }, scales: { y: { ticks: { callback: (v) => 'R$ ' + Number(v).toLocaleString('pt-BR') } } } } });
+        ] }, options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: corTextoGrafico } }, tooltip: { callbacks: { label: (ctx) => ' ' + ctx.dataset.label + ': ' + formatarMoeda(ctx.parsed.y) } } }, scales: { y: { ticks: { color: corTextoGrafico, callback: (v) => 'R$ ' + Number(v).toLocaleString('pt-BR') }, grid: { color: escuro ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' } }, x: { ticks: { color: corTextoGrafico }, grid: { display: false } } } } });
+    }
+
+    // Mini-gráfico do saldo no cartão principal, estilo Zeno: linha verde da
+    // evolução do saldo nos últimos 6 meses. Sem nenhum ícone no valor.
+    function renderizarSparklineSaldo() {
+        const canvas = getEl('grafico-saldo-sparkline');
+        if (!canvas) return;
+        const ev = calcularEvolucaoMensal();
+        const totalReceitas = ev.receitas.reduce((s, v) => s + v, 0);
+        const totalDespesas = ev.despesas.reduce((s, v) => s + v, 0);
+        if ((totalReceitas === 0 && totalDespesas === 0) || typeof Chart === 'undefined') {
+            canvas.style.display = 'none';
+            if (sparklineChartInstance) { sparklineChartInstance.destroy(); sparklineChartInstance = null; }
+            return;
+        }
+        let acumulado = 0;
+        const saldoAcumulado = ev.receitas.map((r, i) => { acumulado = Math.round((acumulado + r - ev.despesas[i]) * 100) / 100; return acumulado; });
+        canvas.style.display = 'block';
+        if (sparklineChartInstance) sparklineChartInstance.destroy();
+        sparklineChartInstance = new Chart(canvas, { type: 'line', data: { labels: ev.labels, datasets: [
+            { data: saldoAcumulado, borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.25)', fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2 }
+        ] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => ' ' + ctx.label + ': ' + formatarMoeda(ctx.parsed.y) } } }, scales: { x: { display: false }, y: { display: false } }, events: ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'] } });
     }
 
     // ---------- META DE ECONOMIA (uma meta por vez, guardada no banco local) ----------
@@ -691,6 +734,115 @@
         toast('"' + (nova.descricao || nova.categoria || 'Fixa') + '" lançada em ' + meses[mesAtual] + '!');
     }
 
+    // ---------- REPETIR ÚLTIMO GASTO (um toque, sem abrir a lista) ----------
+    // Mostra a despesa mais recente (qualquer mês) e repete ela com a data de
+    // hoje: mesmo valor, conta, categoria, descrição, tags e "recebido".
+    // Comprovante e áudio não são copiados (pertencem à transação original).
+    // Sem nenhuma despesa, o card fica escondido.
+    function renderizarRepetirUltimoGasto() {
+        const card = getEl('card-repetir-gasto');
+        const conteudo = getEl('repetir-gasto-conteudo');
+        if (!card || !conteudo) return;
+        const despesas = transacoes.filter(t => t.tipo === 'despesa' && !isNaN(new Date((t.data || '') + 'T00:00:00')));
+        if (despesas.length === 0) { card.style.display = 'none'; conteudo.innerHTML = ''; return; }
+        card.style.display = '';
+        despesas.sort((a, b) => new Date(b.data) - new Date(a.data));
+        const t = despesas[0];
+        const conta = contas.find(c => c.id === t.contaId);
+        const d = new Date((t.data || '') + 'T00:00:00');
+        const dataFmt = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+        const desc = escapar(t.descricao || t.categoria || 'Despesa');
+        conteudo.innerHTML = '<div style="display:flex;align-items:center;gap:12px;">'
+            + '<span style="font-size:22px;">📉</span>'
+            + '<div style="flex:1;min-width:0;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + desc + '</div>'
+            + '<div style="font-size:13px;color:#6b7280;">' + escapar(t.categoria || '') + ' • ' + escapar(conta ? conta.nome : 'Conta') + ' • ' + dataFmt + '</div></div>'
+            + '<div style="font-weight:700;color:#dc2626;flex-shrink:0;">' + formatarMoeda(Number(t.valor) || 0) + '</div>'
+            + '<button class="btn-acao destaque" data-repetir-gasto="' + t.id + '" style="width:auto;margin:0;padding:8px 14px;font-size:13px;white-space:nowrap;">🔁 Repetir hoje</button></div>'
+            + '<p style="margin:12px 0 0;font-size:14px;color:#6b7280;text-align:center;">Um toque lança o mesmo gasto com a data de hoje.</p>';
+    }
+    function repetirUltimoGasto(origemId) {
+        const origem = transacoes.find(t => t.id === origemId);
+        if (!origem || origem.tipo !== 'despesa') return;
+        const hoje = new Date();
+        const data = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+        const nova = {
+            id: gerarId(), tipo: 'despesa', valor: Number(origem.valor) || 0,
+            categoria: origem.categoria, descricao: origem.descricao, data,
+            recebido: origem.recebido !== false, contaId: origem.contaId,
+            receitaFixa: !!origem.receitaFixa, repetir: origem.repetir || 'nunca',
+            observacao: origem.observacao || '', tags: Array.isArray(origem.tags) ? origem.tags.slice() : [],
+            lembrar: !!origem.lembrar, comprovante: '', audio: false
+        };
+        transacoes.push(nova);
+        salvarLocal(); salvarFirebase('transacoes', nova);
+        atualizarTudo();
+        toast('"' + (nova.descricao || nova.categoria || 'Gasto') + '" repetido hoje! ⚡');
+    }
+
+    // ---------- LANÇAMENTOS RÁPIDOS (atalhos de sempre, um toque lança hoje) ----------
+    // Diferente de "Repetir último gasto" (só a despesa mais recente), aqui o
+    // usuário salva os lançamentos de sempre — ex.: Coxinha R$ 7,50 no cartão —
+    // e lança cada um com um toque, sempre com a data de hoje. Nada é lançado
+    // sozinho: o atalho só vira transação quando o usuário toca em "Lançar".
+    function renderizarAtalhos() {
+        const conteudo = getEl('atalhos-conteudo');
+        if (!conteudo) return;
+        if (atalhos.length === 0) {
+            conteudo.innerHTML = '<div class="empty-state"><p>⚡ Nenhum atalho ainda.</p><p style="font-size:14px;color:#6b7280;">Salve os gastos de sempre — ex.: Coxinha R$ 7,50 no cartão — e lance com um toque, sempre com a data de hoje.</p><button class="btn-acao destaque" data-acao-atalho="criar" style="margin-top:12px;">＋ Novo atalho</button></div>';
+            return;
+        }
+        let html = '';
+        atalhos.forEach(a => {
+            const conta = contas.find(c => c.id === a.contaId);
+            const corValor = a.tipo === 'receita' ? '#059669' : '#dc2626';
+            const icone = a.tipo === 'receita' ? '📈' : '📉';
+            html += '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f3f4f6;">'
+                + '<span style="font-size:22px;">' + icone + '</span>'
+                + '<div style="flex:1;min-width:0;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapar(a.descricao) + '</div>'
+                + '<div style="font-size:13px;color:#6b7280;">' + escapar(a.categoria) + ' • ' + escapar(conta ? conta.nome : 'Conta removida') + '</div></div>'
+                + '<div style="font-weight:700;color:' + corValor + ';flex-shrink:0;">' + formatarMoeda(a.valor) + '</div>'
+                + '<button class="btn-acao destaque" data-lancar-atalho="' + escapar(a.id) + '" style="width:auto;margin:0;padding:8px 14px;font-size:13px;white-space:nowrap;"' + (conta ? '' : ' disabled') + '>Lançar</button>'
+                + '<button data-excluir-atalho="' + escapar(a.id) + '" style="width:auto;margin:0;padding:8px 10px;font-size:13px;background:#fee2e2;color:#dc2626;" title="Excluir atalho">✕</button></div>';
+        });
+        html += '<button class="btn-acao destaque" data-acao-atalho="criar" style="margin-top:12px;width:100%;">＋ Novo atalho</button>';
+        conteudo.innerHTML = html;
+    }
+    function abrirModalAtalho() {
+        const selConta = getEl('atalho-conta'); const selCat = getEl('atalho-categoria');
+        if (selConta) {
+            selConta.innerHTML = contas.map(c => '<option value="' + escapar(c.id) + '">' + escapar(c.nome) + (c.tipo === 'credito' ? ' (cartão)' : '') + '</option>').join('');
+            if (contas.length) selConta.value = contas[0].id;
+        }
+        if (selCat) {
+            selCat.innerHTML = categorias.map(c => '<option value="' + escapar(c.nome) + '">' + escapar(c.nome) + '</option>').join('');
+            selCat.value = categorias.some(c => c.nome === 'Alimentação') ? 'Alimentação' : (categorias[0] ? categorias[0].nome : '');
+        }
+        getEl('atalho-descricao').value = '';
+        getEl('atalho-valor').value = '';
+        const selTipo = getEl('atalho-tipo'); if (selTipo) selTipo.value = 'despesa';
+        abrirModal(getEl('modal-atalho'));
+        setTimeout(() => { const f = getEl('atalho-descricao'); if (f) f.focus(); }, 350);
+    }
+    function lancarAtalho(atalhoId) {
+        const a = atalhos.find(x => x.id === atalhoId);
+        if (!a) return;
+        const conta = contas.find(c => c.id === a.contaId);
+        if (!conta) { toast('A conta desse atalho foi removida. Exclua o atalho e crie outro.'); return; }
+        const hoje = new Date();
+        const data = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+        const nova = {
+            id: gerarId(), tipo: a.tipo, valor: Number(a.valor) || 0,
+            categoria: a.categoria, descricao: a.descricao, data,
+            recebido: true, contaId: a.contaId,
+            receitaFixa: false, repetir: 'nunca',
+            observacao: '', tags: [], lembrar: false, comprovante: '', audio: false
+        };
+        transacoes.push(nova);
+        salvarLocal(); salvarFirebase('transacoes', nova);
+        atualizarTudo();
+        toast('"' + (nova.descricao || nova.categoria || 'Lançamento') + '" lançado hoje! ⚡');
+    }
+
     // ---------- COMPARTILHAR RESUMO DO MÊS (texto pronto p/ WhatsApp) ----------
     // Monta o texto do mês exibido no dashboard: receitas, despesas, resultado,
     // maior gasto e progresso da meta (se houver). Nada é enviado sozinho:
@@ -803,7 +955,10 @@
         renderizarGastoDiario();
         renderizarVencimentos();
         renderizarFixasMes();
+        renderizarRepetirUltimoGasto();
+        renderizarAtalhos();
         renderizarEvolucaoMensal();
+        renderizarSparklineSaldo();
         renderizarMetaEconomia();
     }
     function renderizarTransacoesAgrupadas() {
@@ -977,7 +1132,7 @@
         const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
     function exportarBackup() {
-        const backup = { versao: APP_VERSION, data: new Date().toISOString(), contas, transacoes, emprestimos, orcamentos, categorias, preferencias, metaEconomia };
+        const backup = { versao: APP_VERSION, data: new Date().toISOString(), contas, transacoes, emprestimos, orcamentos, categorias, preferencias, metaEconomia, atalhos };
         baixarArquivo('meu-dinheiro-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(backup, null, 2), 'application/json');
         toast('Backup exportado com sucesso!');
     }
@@ -992,6 +1147,7 @@
                     contas = backup.contas; transacoes = backup.transacoes; emprestimos = backup.emprestimos || []; orcamentos = backup.orcamentos || {};
                     if (backup.categorias) categorias = backup.categorias; if (backup.preferencias) preferencias = Object.assign(preferencias, backup.preferencias);
                     if (backup.metaEconomia) metaEconomia = backup.metaEconomia;
+                    if (Array.isArray(backup.atalhos)) atalhos = backup.atalhos.map(normalizarAtalho).filter(Boolean);
                     salvarLocal(); aplicarPreferencias(); location.reload();
                 }
             } catch (error) { toast('Arquivo de backup inválido.'); }
@@ -1033,6 +1189,19 @@
             salvarLocal(); fecharModal(getEl('modal-meta')); renderizarMetaEconomia(); toast('Meta salva!');
         });
         const linkMetaEditar = getEl('meta-editar-link'); if (linkMetaEditar) linkMetaEditar.addEventListener('click', (e) => { e.preventDefault(); abrirModalMeta('editar'); });
+        // Lançamentos rápidos: criar atalho no modal
+        getEl('salvar-atalho').addEventListener('click', () => {
+            const descricao = getEl('atalho-descricao').value.trim();
+            if (!descricao) { toast('Dê um nome ao atalho (ex.: Coxinha).'); return; }
+            const valor = converterMoedaParaFloat(getEl('atalho-valor').value);
+            if (!valor || valor <= 0) { toast('Digite um valor válido.'); return; }
+            const contaId = getEl('atalho-conta').value;
+            if (!contaId || !contas.some(c => c.id === contaId)) { toast('Selecione uma conta.'); return; }
+            const categoria = getEl('atalho-categoria').value || 'Alimentação';
+            const tipo = getEl('atalho-tipo').value === 'receita' ? 'receita' : 'despesa';
+            atalhos.push({ id: gerarId(), descricao, valor: Math.round(valor * 100) / 100, tipo, contaId, categoria });
+            salvarLocal(); fecharModal(getEl('modal-atalho')); renderizarAtalhos(); toast('Atalho criado! Toque em "Lançar" para registrar. ⚡');
+        });
         getEl('fab-adicionar').addEventListener('click', () => abrirModalTransacao(null));
         // Busca de transações (filtra ao digitar; vale para o mês exibido)
         const buscaInput = getEl('busca-transacoes'); if (buscaInput) buscaInput.addEventListener('input', () => { buscaTransacoes = buscaInput.value; renderizarTransacoesAgrupadas(); });
@@ -1093,6 +1262,10 @@
             const lb = e.target.closest('[data-limpar-busca]'); if (lb) { buscaTransacoes = ''; const inp = getEl('busca-transacoes'); if (inp) inp.value = ''; renderizarTransacoesAgrupadas(); return; }
             const acMeta = e.target.closest('[data-acao-meta]'); if (acMeta) { const a = acMeta.dataset.acaoMeta; if (a === 'criar') abrirModalMeta('criar'); else if (a === 'adicionar') abrirModalMeta('adicionar'); else if (a === 'excluir') { if (confirm('Excluir esta meta de economia?')) { metaEconomia = null; salvarLocal(); renderizarMetaEconomia(); toast('Meta excluída.'); } } return; }
             const lf = e.target.closest('[data-lancar-fixa]'); if (lf) { lancarFixaMes(lf.dataset.lancarFixa); return; }
+            const rg = e.target.closest('[data-repetir-gasto]'); if (rg) { repetirUltimoGasto(rg.dataset.repetirGasto); return; }
+            const la = e.target.closest('[data-lancar-atalho]'); if (la) { lancarAtalho(la.dataset.lancarAtalho); return; }
+            const ea = e.target.closest('[data-excluir-atalho]'); if (ea) { if (confirm('Excluir este atalho? As transações já lançadas não são apagadas.')) { atalhos = atalhos.filter(a => a.id !== ea.dataset.excluirAtalho); salvarLocal(); renderizarAtalhos(); toast('Atalho excluído.'); } return; }
+            const acA = e.target.closest('[data-acao-atalho]'); if (acA && acA.dataset.acaoAtalho === 'criar') { abrirModalAtalho(); return; }
             const edT = e.target.closest('[data-editar-transacao]'); if (edT) { abrirModalTransacao(edT.dataset.editarTransacao); return; }
             const dupT = e.target.closest('[data-duplicar-transacao]'); if (dupT) { abrirModalTransacao(dupT.dataset.duplicarTransacao, true); toast('Transação duplicada — ajuste e salve.'); return; }
             const exT = e.target.closest('[data-excluir-transacao]'); if (exT) { if (confirm('Excluir esta transação?')) { transacoes = transacoes.filter(t => t.id !== exT.dataset.excluirTransacao); salvarLocal(); atualizarTudo(); toast('Transação excluída.'); } return; }

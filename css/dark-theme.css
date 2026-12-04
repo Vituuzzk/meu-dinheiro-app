@@ -219,8 +219,87 @@ body.dark-theme .transacao-valor.despesa {
     font-weight: 700;
 }
 
-/* Botões Gerais */
-body.dark-theme button {
+/* Botões Gerais — NUNCA texto branco em botão claro: só nos botões escuros/coloridos */
+body.dark-theme .btn-acao.destaque,
+body.dark-theme .btn-compartilhar,
+body.dark-theme .fab,
+body.dark-theme .mes-chip.ativo,
+body.dark-theme .categoria-chip.ativo {
+    color: #ffffff;
+}
+
+/* Botões e seletores claros que ficavam com texto invisível no escuro */
+body.dark-theme .btn-acao {
+    background: #1e1e1e;
+    border-color: #333333;
+    color: #e0e0e0;
+}
+body.dark-theme .mes-chip {
+    background: #1e1e1e;
+    border-color: #333333;
+    color: #bbdefb;
+}
+body.dark-theme .meses-dropdown {
+    background: #1e1e1e;
+    border-color: #2a2a2a;
+}
+body.dark-theme .cabecalho-ano h1 {
+    color: #ffffff;
+}
+body.dark-theme .btn-ano-seta,
+body.dark-theme .btn-dropdown-mes {
+    background: #1e1e1e;
+    border-color: #333333;
+    color: #e0e0e0;
+}
+body.dark-theme .categoria-chip {
+    background: #1e1e1e;
+    border-color: #333333;
+    color: #e0e0e0;
+}
+
+/* Campos de texto fora do modal (busca, formulários) */
+body.dark-theme input,
+body.dark-theme select,
+body.dark-theme textarea {
+    background: #121212;
+    border-color: #333333;
+    color: #ffffff;
+}
+body.dark-theme input::placeholder {
+    color: #78909c;
+}
+
+/* Textos cinza fixos no código (subtítulos e resumos dos cards) — no escuro
+   viram cinza claro. Só dentro de .card/.empty-state, para não quebrar os
+   botões claros que usam o mesmo cinza escuro como letra. */
+body.dark-theme .card [style*="color:#6b7280"],
+body.dark-theme .empty-state [style*="color:#6b7280"] {
+    color: #a8b3bd !important;
+}
+body.dark-theme .card [style*="color:#374151"] {
+    color: #cbd5e1 !important;
+}
+
+/* Texto geral dos cards e telas */
+body.dark-theme .card {
+    color: #e0e0e0;
+}
+body.dark-theme .card h3,
+body.dark-theme .card h4 {
+    color: #e0e0e0;
+}
+body.dark-theme .opcao-item {
+    color: #e0e0e0;
+    border-bottom-color: #2a2a2a;
+}
+body.dark-theme .limite-barra {
+    background: #333333;
+}
+body.dark-theme .grupo-data {
+    color: #bbdefb;
+}
+body.dark-theme #total-contas-resumo {
     color: #ffffff;
 }
 
