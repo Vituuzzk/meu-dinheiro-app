@@ -281,6 +281,34 @@ body.dark-theme .card [style*="color:#374151"] {
     color: #cbd5e1 !important;
 }
 
+/* Perfil: "Modo offline" e a foto do perfil */
+body.dark-theme .perfil-info p {
+    color: #a8b3bd;
+}
+body.dark-theme .perfil-foto {
+    background: #1a3a5c;
+    color: #64b5f6;
+}
+
+/* Resumo de empréstimos (tela Planejamento) */
+body.dark-theme .resumo-emprestimos {
+    background: #181818;
+}
+body.dark-theme .emprestimo-item {
+    border-bottom-color: #2a2a2a;
+}
+
+/* Trilhas das barras de categoria e divisórias claras dos cards */
+body.dark-theme .card [style*="height:6px;background:#f3f4f6"] {
+    background: #333333 !important;
+}
+body.dark-theme .card [style*="border-bottom:1px solid #f3f4f6"] {
+    border-bottom-color: #2a2a2a !important;
+}
+body.dark-theme .card [style*="border-top:1px solid #f3f4f6"] {
+    border-top-color: #2a2a2a !important;
+}
+
 /* Texto geral dos cards e telas */
 body.dark-theme .card {
     color: #e0e0e0;

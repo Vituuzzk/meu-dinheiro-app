@@ -1,8 +1,8 @@
-// Meu Dinheiro v3.17.0 — lógica central. Firebase é opcional e carregado
+// Meu Dinheiro v3.19.0 — lógica central. Firebase é opcional e carregado
 // dinamicamente; sem ele o app funciona 100% offline com o banco local.
 (function(){
     "use strict";
-    const APP_VERSION = '3.18.0';
+    const APP_VERSION = '3.19.0';
     const DB_KEY = 'meu-dinheiro-db-v1';
     console.log('Meu Dinheiro v' + APP_VERSION);
 
@@ -90,7 +90,7 @@
                     if (Array.isArray(db.categorias) && db.categorias.length) categorias = db.categorias;
                     if (db.preferencias) preferencias = Object.assign({ tema: 'auto', paleta: 'verde', cor: '#059669' }, db.preferencias);
                     if (db.metaEconomia && typeof db.metaEconomia === 'object' && Number(db.metaEconomia.alvo) > 0) metaEconomia = db.metaEconomia;
-                    if (Array.isArray(db.atalhos)) atalhos = db.atalhos.map(normalizarAtalho).filter(Boolean);
+                    if (Array.isArray(db.atalhos)) { const antes = db.atalhos.length; atalhos = db.atalhos.map(normalizarAtalho).filter(Boolean); if (atalhos.length !== antes) salvarLocal(); }
                 }
             } else {
                 // Migração das chaves antigas, sem apagá-las.
