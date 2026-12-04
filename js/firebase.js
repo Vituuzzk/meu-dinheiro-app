@@ -1,4 +1,7 @@
-// js/firebase.js
+// js/firebase.js — ATENÇÃO: a chave abaixo é uma chave de cliente do Firebase e
+// já estava exposta no repositório original. Ela não dá acesso administrativo,
+// mas o ideal é restringi-la no Console do Firebase (por domínio/app) e nunca
+// colocar aqui senhas ou chaves de servidor. O app funciona sem o Firebase.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";

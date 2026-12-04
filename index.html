@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>💰 Meu Dinheiro</title>
+    <meta name="theme-color" content="#059669">
+    <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/dark-theme.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/matheusmcuba/icones-bancos-brasileiros@1.1/dist/all.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Firebase -->
-    <script type="module" src="js/firebase.js"></script>
-    <script type="module" src="js/auth.js"></script>
+    <!-- Firebase é carregado só se disponível, pelo app.js (importação dinâmica com fallback offline). -->
 </head>
 <body>
 <div class="app-container">
@@ -60,6 +60,26 @@
             </div>
         </div>
 
+        <button id="btn-compartilhar-resumo" class="btn-compartilhar">📤 Compartilhar resumo do mês</button>
+
+        <!-- QUANTO POSSO GASTAR POR DIA -->
+        <div class="card" id="card-gasto-diario">
+            <div class="card-header"><h3>💰 Quanto posso gastar por dia</h3></div>
+            <div id="gasto-diario-conteudo"></div>
+        </div>
+
+        <!-- PRÓXIMOS VENCIMENTOS -->
+        <div class="card" id="card-vencimentos">
+            <div class="card-header"><h3>📅 Próximos vencimentos</h3></div>
+            <div id="vencimentos-conteudo"></div>
+        </div>
+
+        <!-- FIXAS DO MÊS -->
+        <div class="card" id="card-fixas">
+            <div class="card-header"><h3>🔁 Fixas do mês</h3></div>
+            <div id="fixas-conteudo"></div>
+        </div>
+
         <div class="card">
             <div class="card-header">
                 <h3>Contas</h3>
@@ -81,8 +101,35 @@
             <div class="card-header"><h3>Despesas por categoria</h3></div>
             <div id="grafico-container">
                 <canvas id="grafico-categorias"></canvas>
+                <div id="categorias-lista"></div>
+                <p id="categorias-resumo" style="margin: 12px 0 0; font-size: 14px; color: #6b7280; text-align: center;"></p>
                 <div id="empty-despesas" class="empty-state" style="display: none;"><p>📊 Nenhuma despesa este mês.</p></div>
             </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>💸 Maiores gastos do mês</h3></div>
+            <div id="maiores-gastos-conteudo"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>📊 Comparado com o mês passado</h3></div>
+            <div id="comparacao-conteudo"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>📈 Evolução dos últimos 6 meses</h3></div>
+            <div id="evolucao-container">
+                <canvas id="grafico-evolucao"></canvas>
+                <div id="empty-evolucao" class="empty-state" style="display: none;"><p>📈 Sem movimentações nos últimos 6 meses.</p></div>
+                <p id="evolucao-resumo" style="margin: 12px 0 0; font-size: 15px; font-weight: 600; text-align: center;"></p>
+            </div>
+        </div>
+
+        <!-- META DE ECONOMIA -->
+        <div class="card" id="card-meta">
+            <div class="card-header"><h3>🎯 Meta de economia</h3><a href="#" id="meta-editar-link" style="display: none;">Editar</a></div>
+            <div id="meta-conteudo"></div>
         </div>
 
         <!-- Seção Empréstimos (expansível) -->
@@ -121,6 +168,10 @@
             <h2 id="mes-transacoes-titulo">Abril 2026</h2>
             <button class="btn-ano-seta" id="mes-transacoes-proximo">→</button>
         </div>
+        <div class="card" style="padding: 12px 16px; margin-bottom: 12px;">
+            <input type="search" id="busca-transacoes" placeholder="🔍 Buscar por descrição, categoria ou conta..." autocomplete="off" style="margin: 0; padding: 12px 14px;">
+            <div id="busca-transacoes-info" style="margin-top: 8px; font-size: 13px; color: #6b7280; display: none;"></div>
+        </div>
         <div class="card" style="padding: 0; overflow: hidden;">
             <div id="transacoes-agrupadas-container">
                 <div id="empty-transacoes" class="empty-state" style="padding: 32px 20px;"><p>📭 Nenhuma transação.</p></div>
@@ -153,6 +204,25 @@
                     <p id="perfil-email">Modo offline</p>
                 </div>
             </div>
+        </div>
+        <div class="card">
+            <h3>🎨 Aparência</h3>
+            <p style="margin-bottom:12px;">Escolha o tema e a cor do app. Fica salvo no seu aparelho.</p>
+            <label style="font-size:14px;color:#6b7280;">Tema</label>
+            <select id="select-tema" style="background:#f3f4f6;border:none;">
+                <option value="auto">Automático (segue o celular)</option>
+                <option value="claro">Claro</option>
+                <option value="escuro">Escuro</option>
+            </select>
+            <label style="font-size:14px;color:#6b7280;margin-top:12px;display:block;">Cor principal</label>
+            <div id="paletas-container" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="paleta-btn" data-paleta="verde" data-cor="#059669" style="background:#059669;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Verde">✓</button>
+                <button type="button" class="paleta-btn" data-paleta="azul" data-cor="#2563eb" style="background:#2563eb;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Azul"></button>
+                <button type="button" class="paleta-btn" data-paleta="roxo" data-cor="#7c3aed" style="background:#7c3aed;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Roxo"></button>
+                <button type="button" class="paleta-btn" data-paleta="rosa" data-cor="#db2777" style="background:#db2777;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Rosa"></button>
+                <button type="button" class="paleta-btn" data-paleta="laranja" data-cor="#ea580c" style="background:#ea580c;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Laranja"></button>
+            </div>
+            <button id="btn-toggle-tema" class="btn-outline" style="width:100%;margin-top:16px;">🌙 Alternar claro / escuro</button>
         </div>
         <div class="card">
             <h3>☁️ Sincronização</h3>
@@ -251,8 +321,10 @@
             <a href="#" id="gerenciar-categorias-link" style="font-size: 13px; color: #2563eb;">+ Gerenciar categorias</a>
         </div>
         <div style="display: flex; align-items: center; gap: 12px; margin: 20px 0;">
-            <span style="font-size: 24px;">📎</span><span style="color: #2563eb; font-weight: 500;">Anexar comprovante</span><span style="margin-left: auto; color: #9ca3af; font-size: 12px;">Em breve</span>
+            <span style="font-size: 24px;">📎</span><button type="button" id="btn-anexar-comprovante" style="width:auto;background:none;border:none;color:#2563eb;font-weight:500;margin:0;padding:0;">Anexar comprovante</button><span id="comprovante-nome" style="margin-left:auto;color:#6b7280;font-size:12px;"></span>
+            <input type="file" id="input-comprovante" accept="image/*,.pdf" style="display:none;">
         </div>
+        <div id="audio-gravado-info" style="display:none;color:#059669;font-size:14px;margin-top:8px;">🎤 Áudio gravado e anexado à transação.</div>
         <details style="margin-top: 16px;">
             <summary style="color: #2563eb; font-weight: 500; cursor: pointer;">Mais detalhes</summary>
             <div style="margin-top: 16px; padding: 16px; background: #f9fafb; border-radius: 16px;">
@@ -275,8 +347,8 @@
             </div>
         </details>
         <div style="display: flex; gap: 12px; margin-top: 24px;">
+            <button id="fechar-modal-transacao-btn" style="flex: 1; background: #9ca3af;">Fechar</button>
             <button id="salvar-transacao-modal" style="flex: 2; background: #059669;">Salvar</button>
-                    <div style="display: flex; gap: 12px; margin-top: 24px;">             <button id="fechar-modal-transacao-btn" style="flex: 1; background: #9ca3af;">Fechar</button>             <button id="salvar-transacao-modal" style="flex: 2; background: #059669;">Salvar</button>         </div>
         </div>
     </div>
 </div>
@@ -319,6 +391,55 @@
         <button id="salvar-emprestimo" style="background: #059669;">Criar Empréstimo</button>
     </div>
 </div>
+
+<!-- MODAL META DE ECONOMIA -->
+<div class="modal-overlay" id="modal-meta">
+    <div class="modal">
+        <div style="display: flex; justify-content: space-between;">
+            <h2 id="meta-modal-titulo">🎯 Nova meta de economia</h2>
+            <button id="fechar-modal-meta" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
+        </div>
+        <div id="meta-campos-nome-alvo">
+            <label>Nome da meta</label>
+            <input type="text" id="meta-nome" placeholder="Ex: Caixinha Nubank, Viagem, Reserva">
+            <label>Valor da meta</label>
+            <input type="text" id="meta-alvo" class="moeda" placeholder="R$ 0,00">
+        </div>
+        <label id="meta-guardado-label">Quanto você já guardou?</label>
+        <input type="text" id="meta-guardado" class="moeda" placeholder="R$ 0,00">
+        <button id="salvar-meta" style="background: #059669;">Salvar meta</button>
+    </div>
+</div>
+
+<!-- MODAL CATEGORIAS -->
+<div class="modal-overlay" id="modal-categorias">
+    <div class="modal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2>🏷️ Gerenciar categorias</h2>
+            <button id="fechar-modal-categorias" style="width:auto;background:none;border:none;font-size:24px;cursor:pointer;">✕</button>
+        </div>
+        <div id="lista-categorias-modal"></div>
+        <hr style="margin:16px 0;">
+        <h4>➕ Nova categoria</h4>
+        <input type="text" id="nova-categoria-nome" placeholder="Nome da categoria">
+        <label style="font-size:14px;color:#6b7280;">Cor</label>
+        <input type="color" id="nova-categoria-cor" value="#059669" style="height:48px;">
+        <button id="btn-criar-categoria" style="background:#059669;">Criar categoria</button>
+    </div>
+</div>
+
+<!-- MODAL TERMOS -->
+<div class="modal-overlay" id="modal-termos">
+    <div class="modal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2>📄 Termos de Uso</h2>
+            <button id="fechar-modal-termos" style="width:auto;background:none;border:none;font-size:24px;cursor:pointer;">✕</button>
+        </div>
+        <p style="color:#374151;line-height:1.6;">O Meu Dinheiro é um aplicativo pessoal de organização financeira. Seus dados ficam salvos no seu aparelho e, se você entrar com o Google, também na sua conta do Firebase. O app não movimenta dinheiro, não faz pagamentos e não compartilha seus dados com terceiros. Você pode exportar ou apagar todos os seus dados quando quiser, em Perfil &gt; Limpar Meus Dados.</p>
+    </div>
+</div>
+
+<div id="toast" style="position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:12px 20px;border-radius:24px;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:2000;max-width:90%;text-align:center;"></div>
 
 <script type="module" src="app.js"></script>
 </body>

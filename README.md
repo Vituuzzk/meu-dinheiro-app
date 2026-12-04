@@ -2,7 +2,7 @@
 
 **Meu Dinheiro** é um aplicativo de finanças pessoais completo, desenvolvido como um PWA (Progressive Web App) com HTML, CSS e JavaScript puro. Ele oferece controle de contas, cartões de crédito, transações, planejamento de orçamentos, empréstimos e muito mais, com uma interface moderna e intuitiva.
 
-![Versão](https://img.shields.io/badge/versão-3.1.0-green)
+![Versão](https://img.shields.io/badge/versão-3.13.0-green)
 ![Licença](https://img.shields.io/badge/licença-MIT-blue)
 ![Status](https://img.shields.io/badge/status-Beta-orange)
 
@@ -13,7 +13,17 @@
 - **Dashboard principal:** Saldo em contas, receitas e despesas do mês, saldo projetado.
 - **Contas e Cartões:** Gerencie contas normais e cartões de crédito com limite, dia de fechamento e vencimento.
 - **Transações:** Registre receitas, despesas e transferências com categorias personalizáveis.
+- **Busca de transações:** Encontre um gasto rapidinho por descrição, categoria, conta ou observação — sem acento e sem diferenciar maiúsculas de minúsculas.
+- **Duplicar transação:** Na lista de transações, toque em 📋 para copiar uma transação (mesmo valor, conta, categoria e descrição, com a data de hoje) — ideal para gastos que se repetem, como o lanche de sempre.
+- **Despesas por categoria:** Rosca com % por categoria do mês, lista ordenada com valor, % e barra, e resumo da maior fatia — tocar numa categoria abre as transações dela já filtradas. A lista funciona mesmo offline.
+- **Maiores gastos do mês:** Os 3 maiores gastos do mês no dashboard, com medalha, valor e % das despesas — toque num gasto para ver as transações.
+- **Comparação com o mês passado:** Despesas e receitas do mês contra o mês anterior, com variação em R$ e % e um resumo ("gastou R$ X a menos que em novembro").
+- **Compartilhar resumo do mês:** Gera um texto pronto para WhatsApp com receitas, despesas, resultado, maior gasto e progresso da meta do mês exibido — usa o compartilhamento do celular ou copia para a área de transferência.
+- **Quanto posso gastar por dia:** No dashboard, o valor seguro para gastar por dia até o fim do mês (saldo projetado dividido pelos dias restantes) — em meses passados mostra a média real gasta por dia, e avisa quando o saldo projetado está zerado ou negativo.
+- **Fixas do mês:** No dashboard, as receitas e despesas fixas de meses anteriores que ainda não foram lançadas no mês exibido, com botão "Lançar" que cria a transação no mesmo dia do mês — nada é lançado sozinho, e se o valor mudou, lançar de novo não duplica.
+- **Próximos vencimentos:** No dashboard, o próximo vencimento de cada cartão (com a fatura do mês) e as parcelas de empréstimos vencidas ou a vencer nos próximos 30 dias, com "vence hoje / amanhã / em X dias" e o total a pagar — tocar num item abre o cartão ou a seção de empréstimos.
 - **Planejamento:** Defina orçamentos por categoria e acompanhe com barras de progresso.
+- **Meta de economia:** Defina um objetivo (ex.: caixinha, viagem, reserva), acompanhe o progresso com barra e porcentagem e registre os valores guardados.
 - **Empréstimos:** Controle empréstimos pessoais com cálculo de parcelas e juros simples.
 - **Backup e Exportação:** Exporte seus dados em JSON (backup) ou CSV (Excel).
 - **Login com Google:** Sincronize seus dados na nuvem com Firebase (opcional).

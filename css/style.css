@@ -139,6 +139,26 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; ba
     background: #047857;
 }
 
+/* Botão compartilhar resumo do mês (abaixo do saldo em destaque) */
+.btn-compartilhar {
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    background: var(--accent, #059669);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+    user-select: none;
+}
+.btn-compartilhar:active {
+    transform: scale(0.97);
+    filter: brightness(0.92);
+}
+
 /* Cards e saldos */
 .card {
     background: white;
@@ -863,4 +883,22 @@ button:active {
 }
 .subaba-conteudo.ativo {
     display: block;
+}
+/* ===== v3.2.0: cores personalizáveis, animações e toast ===== */
+:root { --accent: #059669; }
+button, .btn-acao.destaque, .fab, .mes-chip.ativo, .categoria-chip.ativo, .menu-item.ativo { background-color: var(--accent); }
+button { background: var(--accent); }
+.btn-acao.destaque { background: var(--accent); border-color: var(--accent); }
+.fab { background: var(--accent); }
+.menu-item.ativo { color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, white); }
+.categoria-chip.ativo { background: var(--accent); }
+.mes-chip.ativo { background: var(--accent); border-color: var(--accent); }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.tela.ativa { animation: fadeUp .3s ease both; }
+.card { animation: fadeUp .35s ease both; }
+.limite-barra-preenchida { transition: width .6s ease; }
+.btn-mini { border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
