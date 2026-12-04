@@ -1,8 +1,8 @@
-// Meu Dinheiro v3.19.0 — lógica central. Firebase é opcional e carregado
+// Meu Dinheiro v3.20.0 — lógica central. Firebase é opcional e carregado
 // dinamicamente; sem ele o app funciona 100% offline com o banco local.
 (function(){
     "use strict";
-    const APP_VERSION = '3.19.0';
+    const APP_VERSION = '3.21.0';
     const DB_KEY = 'meu-dinheiro-db-v1';
     console.log('Meu Dinheiro v' + APP_VERSION);
 
@@ -357,6 +357,46 @@
         ] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => ' ' + ctx.label + ': ' + formatarMoeda(ctx.parsed.y) } } }, scales: { x: { display: false }, y: { display: false } }, events: ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'] } });
     }
 
+    // ---------- PREVISÃO DA META (ritmo de economia dos últimos meses) ----------
+    // Estima em quantos meses a meta será alcançada, pela economia média
+    // (receitas recebidas − despesas) dos últimos 3 meses com movimentação.
+    // Sempre relativo a hoje, não ao mês exibido no dashboard (como os
+    // vencimentos): a meta não depende da navegação de mês.
+    function calcularPrevisaoMeta(falta) {
+        const MESES_EXTENSO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+        const hoje = new Date();
+        const economias = [];
+        for (let i = 0; i < 6 && economias.length < 3; i++) {
+            const ref = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+            const m = ref.getMonth(); const a = ref.getFullYear();
+            let r = 0, d = 0;
+            transacoes.forEach(t => {
+                const dt = new Date((t.data || '') + 'T00:00:00');
+                if (isNaN(dt) || dt.getMonth() !== m || dt.getFullYear() !== a) return;
+                if (t.tipo === 'receita' && t.recebido !== false) r += Number(t.valor) || 0;
+                else if (t.tipo === 'despesa') d += Number(t.valor) || 0;
+            });
+            if (r > 0 || d > 0) economias.push(Math.round((r - d) * 100) / 100);
+        }
+        if (economias.length === 0) return { tipo: 'sem-dados' };
+        const media = Math.round((economias.reduce((s, v) => s + v, 0) / economias.length) * 100) / 100;
+        if (!(media > 0)) return { tipo: 'sem-economia', media, meses: economias.length };
+        const mesesNecessarios = Math.ceil(falta / media);
+        if (mesesNecessarios > 120) return { tipo: 'longo-demais', media, meses: economias.length, mesesNecessarios };
+        const alvo = new Date(hoje.getFullYear(), hoje.getMonth() + mesesNecessarios, 1);
+        return { tipo: 'ok', media, meses: economias.length, mesesNecessarios, mesAlvo: MESES_EXTENSO[alvo.getMonth()] + ' de ' + alvo.getFullYear() };
+    }
+    function linhaPrevisaoMeta(falta) {
+        const p = calcularPrevisaoMeta(falta);
+        const estilo = 'margin:8px 0 0;font-size:14px;color:#6b7280;text-align:center;';
+        if (p.tipo === 'sem-dados') return '<p style="' + estilo + '">🔮 Lance suas receitas e despesas para ver aqui quando a meta será alcançada.</p>';
+        if (p.tipo === 'sem-economia') return '<p style="' + estilo + '">🔮 Sem economia ' + (p.meses === 1 ? 'no último mês' : 'nos últimos ' + p.meses + ' meses') + ' para prever — quando sobrar algum valor, a previsão aparece aqui.</p>';
+        if (p.tipo === 'longo-demais') return '<p style="' + estilo + '">🔮 No seu ritmo (economia média de ' + formatarMoeda(p.media) + '/mês), levaria mais de 10 anos — tente guardar um pouco mais por mês.</p>';
+        const mesesTxt = p.mesesNecessarios === 1 ? '1 mês' : p.mesesNecessarios + ' meses';
+        const baseTxt = p.meses === 1 ? 'no último mês' : 'nos últimos ' + p.meses + ' meses';
+        return '<p style="' + estilo + '">🔮 No seu ritmo (economia média de ' + formatarMoeda(p.media) + '/mês ' + baseTxt + '), você chega lá em ~' + mesesTxt + ' — em ' + p.mesAlvo + '.</p>';
+    }
+
     // ---------- META DE ECONOMIA (uma meta por vez, guardada no banco local) ----------
     function renderizarMetaEconomia() {
         const conteudo = getEl('meta-conteudo'); const linkEditar = getEl('meta-editar-link');
@@ -375,10 +415,12 @@
         const status = alcancada
             ? '<p style="margin:12px 0 0;font-size:15px;font-weight:700;color:#059669;text-align:center;">🎉 Meta alcançada! Parabéns!</p>'
             : '<p style="margin:12px 0 0;font-size:15px;font-weight:600;text-align:center;">Faltam <span style="color:#dc2626;">' + formatarMoeda(falta) + '</span> para a meta</p>';
+        const previsao = alcancada ? '' : linhaPrevisaoMeta(falta);
         conteudo.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;"><strong style="font-size:17px;">' + escapar(metaEconomia.nome || 'Minha meta') + '</strong><span style="font-size:14px;color:#6b7280;">' + pct + '%</span></div>'
             + '<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:15px;"><span>' + formatarMoeda(guardado) + ' guardados</span><span style="color:#6b7280;">de ' + formatarMoeda(alvo) + '</span></div>'
             + '<div class="limite-barra-container"><div class="limite-barra"><div class="limite-barra-preenchida" style="width:' + pct + '%;background:' + (alcancada ? '#f59e0b' : 'var(--accent,#059669)') + ';"></div></div></div>'
             + status
+            + previsao
             + '<div style="display:flex;gap:8px;margin-top:14px;"><button class="btn-acao destaque" data-acao-meta="adicionar" style="flex:2;">＋ Guardar valor</button><button class="btn-acao" data-acao-meta="excluir" style="flex:1;background:#fee2e2;color:#dc2626;">Excluir</button></div>';
     }
     function abrirModalMeta(modo) {

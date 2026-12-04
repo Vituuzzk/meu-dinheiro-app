@@ -2,7 +2,7 @@
 
 **Meu Dinheiro** é um aplicativo de finanças pessoais completo, desenvolvido como um PWA (Progressive Web App) com HTML, CSS e JavaScript puro. Ele oferece controle de contas, cartões de crédito, transações, planejamento de orçamentos, empréstimos e muito mais, com uma interface moderna e intuitiva.
 
-![Versão](https://img.shields.io/badge/versão-3.19.0-green)
+![Versão](https://img.shields.io/badge/versão-3.21.0-green)
 ![Licença](https://img.shields.io/badge/licença-MIT-blue)
 ![Status](https://img.shields.io/badge/status-Beta-orange)
 
@@ -30,6 +30,8 @@
 - **Próximos vencimentos:** No dashboard, o próximo vencimento de cada cartão (com a fatura do mês) e as parcelas de empréstimos vencidas ou a vencer nos próximos 30 dias, com "vence hoje / amanhã / em X dias" e o total a pagar — tocar num item abre o cartão ou a seção de empréstimos.
 - **Planejamento:** Defina orçamentos por categoria e acompanhe com barras de progresso.
 - **Meta de economia:** Defina um objetivo (ex.: caixinha, viagem, reserva), acompanhe o progresso com barra e porcentagem e registre os valores guardados.
+- **Previsão da meta:** No card da meta, uma linha 🔮 estima quando você chega lá, pela economia média (receitas recebidas − despesas) dos últimos 3 meses com movimentação — "em fevereiro de 2027" — e avisa quando não sobrou nada para prever.
+- **App de celular (PWA instalável):** Ícone próprio (carteira verde com moeda de R$, em SVG) no cache offline — dá para instalar na tela inicial do Android direto do Chrome, abrir em tela cheia e usar sem internet.
 - **Empréstimos:** Controle empréstimos pessoais com cálculo de parcelas e juros simples.
 - **Backup e Exportação:** Exporte seus dados em JSON (backup) ou CSV (Excel).
 - **Login com Google:** Sincronize seus dados na nuvem com Firebase (opcional).
