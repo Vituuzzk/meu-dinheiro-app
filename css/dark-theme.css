@@ -396,3 +396,8 @@ body.dark-theme .secao-seta { color: #C084FC; }
 body.dark-theme .modal::before { background: #3D2C55; }
 body.dark-theme .menu-item.ativo span { background: #3B1470; }
 body.dark-theme .card:active { filter: brightness(1.08); }
+
+/* v3.75.0: seletor de bancos no tema escuro */
+body.dark-theme .banco-picker-item { background: #211A2E; border-color: #352A4A; color: #f3f4f6; }
+body.dark-theme .banco-picker-item.selecionado { background: #2E2140; border-color: #A855F7; }
+body.dark-theme .conta-inicial { color: #C084FC; }

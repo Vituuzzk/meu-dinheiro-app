@@ -2,7 +2,7 @@
 
 **Meu Dinheiro** é um aplicativo de finanças pessoais completo, desenvolvido como um PWA (Progressive Web App) com HTML, CSS e JavaScript puro. Ele oferece controle de contas, cartões de crédito, transações, planejamento de orçamentos, empréstimos e muito mais, com uma interface moderna e intuitiva.
 
-![Versão](https://img.shields.io/badge/versão-3.74.0-purple)
+![Versão](https://img.shields.io/badge/versão-3.75.0-purple)
 ![Licença](https://img.shields.io/badge/licença-MIT-blue)
 ![Status](https://img.shields.io/badge/status-Beta-orange)
 
@@ -12,6 +12,7 @@
 
 - **Dashboard principal:** Saldo em contas, receitas e despesas do mês, saldo projetado.
 - **Visual de banco (v3.73.0):** Cara de banco inspirada no Nubank — roxo #820AD1, cabeçalho da conta com saudação e olho para mostrar/ocultar valores, ações rápidas (Pix, Pagar, Transferir, Depositar) ligadas às funções que já existiam, extrato em estilo bancário e card da meta com visual de Caixinha. A linha verde do saldo foi mantida.
+- **Ícones de bancos (v3.75.0):** cada conta mostra o logo do banco (fonte: logos-bancos-br, lista do Banco Central/Open Finance, versão 0.8.6) — na lista de contas, em Gastos por conta, na transferência e no modal de contas. Os 16 bancos mais comuns vão embutidos no app (offline); os demais carregam do CDN jsDelivr, com fallback para a inicial quando não há logo. Detecção automática pelo nome da conta (Nubank, Caixa, Inter...) e seletor de banco com busca na base completa ao criar/editar uma conta.
 - **Tela inicial organizada + polimento nativo (v3.74.0):** Principal em 8 seções recolhíveis (No momento, Metas e sonhos, Orçamentos, Contas e cartões, Análises, Investimentos, Família e casa, Aprendizado e desafios) com o estado salvo nas preferências; Caixinha sempre visível no topo. Modais viraram bottom sheets (deslizam de baixo, com alça e fundo escurecido, fecham tocando fora), feedback de toque em botões e cartões, transições suaves entre telas, safe-area, sem barra de rolagem visível e barra inferior com ativo bem marcado. Tokens de design centralizados (cores, espaçamentos, raios, sombras) pensando na futura versão nativa em React Native.
 - **Gráfico do saldo:** No cartão do saldo, uma linha verde mostra a evolução do saldo nos últimos 6 meses, no estilo do Zeno — sem nenhum ícone no valor.
 - **Tema escuro corrigido:** Botões e campos que ficavam com texto invisível no escuro, seletor de mês, busca e gráficos agora seguem o tema.

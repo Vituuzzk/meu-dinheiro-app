@@ -1,8 +1,8 @@
-// Meu Dinheiro v3.74.0 — lógica central. Firebase é opcional e carregado
+// Meu Dinheiro v3.75.0 — lógica central. Firebase é opcional e carregado
 // dinamicamente; sem ele o app funciona 100% offline com o banco local.
 (function(){
     "use strict";
-    const APP_VERSION = '3.74.0';
+    const APP_VERSION = '3.75.0';
     const DB_KEY = 'meu-dinheiro-db-v1';
     console.log('Meu Dinheiro v' + APP_VERSION);
 
@@ -3014,11 +3014,12 @@
         let html = '';
         r.lista.forEach((p, i) => {
             const pct = Math.round((p.total / r.total) * 100);
-            const icone = p.tipo === 'credito' ? '💳' : (p.tipo === 'removida' ? '🗑️' : '💰');
+            const contaDoGasto = p.contaId ? contas.find(c => c.id === p.contaId) : null;
+            const icone = p.tipo === 'removida' ? '🗑️' : iconeContaHTML(contaDoGasto || { nome: p.nome, tipo: p.tipo });
             const borda = i < r.lista.length - 1 ? 'border-bottom:1px solid #f3f4f6;' : '';
             const clicavel = p.contaId ? ' data-conta-filtro="' + escapar(p.contaId) + '" style="display:flex;align-items:center;gap:12px;padding:10px 0;' + borda + 'cursor:pointer;" title="Ver despesas desta conta"' : ' style="display:flex;align-items:center;gap:12px;padding:10px 0;' + borda + '"';
             html += '<div' + clicavel + '>'
-                + '<span style="font-size:22px;">' + icone + '</span>'
+                + '<span style="font-size:22px;display:flex;align-items:center;">' + icone + '</span>'
                 + '<div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:8px;"><span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapar(p.nome) + '</span><span style="font-weight:700;flex-shrink:0;">' + formatarMoeda(p.total) + '</span></div>'
                 + '<div style="height:8px;background:#f3f4f6;border-radius:4px;margin-top:6px;overflow:hidden;"><div style="height:100%;width:' + Math.max(pct, 2) + '%;background:' + (p.tipo === 'credito' ? '#3b82f6' : '#059669') + ';border-radius:4px;"></div></div>'
                 + '<div style="font-size:13px;color:#6b7280;margin-top:4px;">' + pct + '% das despesas • ' + p.qtd + (p.qtd === 1 ? ' compra' : ' compras') + '</div></div></div>';
@@ -3723,12 +3724,113 @@
         getEl('mes-transacoes-titulo').textContent = meses[mesAtual] + ' ' + anoAtual;
         document.querySelectorAll('.mes-chip').forEach(chip => chip.classList.toggle('ativo', parseInt(chip.dataset.mes) === mesAtual));
     }
-    function renderizarIconeConta(nome) {
-        const n = (nome || '').toLowerCase();
-        if (n.includes('nubank')) return '<i class="ibb-nubank" style="font-size:24px;"></i>';
-        if (n.includes('inter')) return '<i class="ibb-inter" style="font-size:24px;"></i>';
-        if (n.includes('carteira')) return '<span style="font-size:24px;">💰</span>';
-        return '<span style="font-size:24px;">🏦</span>';
+    // ---------- ÍCONES DE BANCOS (v3.75.0) ----------
+    // Fonte: logos-bancos-br (GitHub rzmt/logos-bancos-br) — logos de bancos
+    // brasileiros, fintechs e cooperativas em PNG e SVG, por ISPB, a partir da
+    // lista do Banco Central e dos logos do Open Finance (versão pinada 0.8.6).
+    // Os 16 bancos mais comuns vão embutidos em assets/bancos/ (offline); os
+    // demais carregam do CDN jsDelivr, sempre com fallback para a inicial.
+    const BANCOS_CDN_VERSAO = '0.8.6';
+    const BANCOS_TOPO = [
+        { ispb: '18236120', compe: '260', nome: 'Nubank', apelidos: ['nubank', 'nu'] },
+        { ispb: '00360305', compe: '104', nome: 'Caixa', apelidos: ['caixa', 'caixa economica', 'cef'] },
+        { ispb: '00000000', compe: '001', nome: 'Banco do Brasil', apelidos: ['banco do brasil', 'bb'] },
+        { ispb: '60746948', compe: '237', nome: 'Bradesco', apelidos: ['bradesco'] },
+        { ispb: '60701190', compe: '341', nome: 'Itaú', apelidos: ['itau', 'itau unibanco'] },
+        { ispb: '90400888', compe: '033', nome: 'Santander', apelidos: ['santander'] },
+        { ispb: '00416968', compe: '077', nome: 'Inter', apelidos: ['inter', 'banco inter'] },
+        { ispb: '30306294', compe: '208', nome: 'BTG Pactual', apelidos: ['btg', 'btg pactual'] },
+        { ispb: '31872495', compe: '336', nome: 'C6 Bank', apelidos: ['c6', 'c6 bank'] },
+        { ispb: '10573521', compe: '323', nome: 'Mercado Pago', apelidos: ['mercado pago'] },
+        { ispb: '22896431', compe: '380', nome: 'PicPay', apelidos: ['picpay'] },
+        { ispb: '20855875', compe: '536', nome: 'Neon', apelidos: ['neon'] },
+        { ispb: '92894922', compe: '212', nome: 'Banco Original', apelidos: ['original', 'banco original'] },
+        { ispb: '58160789', compe: '422', nome: 'Safra', apelidos: ['safra', 'banco safra'] },
+        { ispb: '02038232', compe: '756', nome: 'Sicoob', apelidos: ['sicoob'] },
+        { ispb: '01181521', compe: '748', nome: 'Sicredi', apelidos: ['sicredi'] },
+        { ispb: '92702067', compe: '041', nome: 'Banrisul', apelidos: ['banrisul'] },
+        { ispb: '07237373', compe: '004', nome: 'Banco do Nordeste', apelidos: ['banco do nordeste', 'bnb'] },
+        { ispb: '02332886', compe: '102', nome: 'XP Investimentos', apelidos: ['xp', 'xp investimentos'] },
+        { ispb: '08561701', compe: '290', nome: 'PagBank', apelidos: ['pagbank', 'pagseguro'] },
+        { ispb: '16501555', compe: '197', nome: 'Stone', apelidos: ['stone'] },
+        { ispb: '10664513', compe: '121', nome: 'Agibank', apelidos: ['agibank', 'agi'] },
+        { ispb: '59285411', compe: '623', nome: 'Banco Pan', apelidos: ['pan', 'banco pan'] },
+        { ispb: '61186680', compe: '318', nome: 'BMG', apelidos: ['bmg', 'banco bmg'] },
+        { ispb: '62232889', compe: '707', nome: 'Daycoval', apelidos: ['daycoval'] },
+        { ispb: '62144175', compe: '643', nome: 'Pine', apelidos: ['pine', 'banco pine'] },
+        { ispb: '60889128', compe: '637', nome: 'Sofisa', apelidos: ['sofisa', 'banco sofisa'] },
+        { ispb: '27098060', compe: '335', nome: 'Digio', apelidos: ['digio', 'banco digio'] },
+        { ispb: '71027866', compe: '218', nome: 'BS2', apelidos: ['bs2', 'banco bs2'], soPng: true },
+        { ispb: '08357240', compe: '368', nome: 'Banco Carrefour', apelidos: ['carrefour', 'banco carrefour'] },
+        { ispb: '00000208', compe: '070', nome: 'BRB', apelidos: ['brb', 'banco de brasilia'] },
+        { ispb: '28127603', compe: '021', nome: 'Banestes', apelidos: ['banestes'] },
+        { ispb: '04913711', compe: '037', nome: 'Banpará', apelidos: ['banpara'] },
+        { ispb: '37880206', compe: '403', nome: 'Cora', apelidos: ['cora'] },
+        { ispb: '19540550', compe: '461', nome: 'Asaas', apelidos: ['asaas'] },
+        { ispb: '18189547', compe: '542', nome: 'InfinitePay', apelidos: ['infinitepay', 'infinite pay'] },
+        { ispb: '10440482', compe: '703', nome: 'Getnet', apelidos: ['getnet'] },
+        { ispb: '13009717', compe: '047', nome: 'Banese', apelidos: ['banese'] },
+        { ispb: '01858774', compe: '413', nome: 'BV', apelidos: ['bv'] },
+        { ispb: '59588111', compe: '655', nome: 'Banco Votorantim', apelidos: ['banco votorantim', 'votorantim'] },
+        { ispb: '04902979', compe: '003', nome: 'Banco da Amazônia', apelidos: ['banco da amazonia', 'amazonia', 'basa'] }
+    ];
+    // ISPBs com o SVG embutido em assets/bancos/ (offline).
+    const BANCOS_LOCAIS = ['18236120', '00360305', '00000000', '60746948', '60701190', '90400888', '00416968', '30306294', '31872495', '10573521', '22896431', '20855875', '92894922', '58160789', '02038232', '01181521'];
+    let bancoSelecionado = null; // ISPB escolhido no seletor do modal de contas
+    let bancosIndiceCompleto = null; // cache em memória do cdn-index (busca completa)
+    function urlLogoBancoCDN(ispb, formato) {
+        formato = formato || 'svg';
+        const topo = BANCOS_TOPO.find(b => b.ispb === ispb);
+        if (topo && topo.soPng) formato = 'png';
+        return 'https://cdn.jsdelivr.net/gh/rzmt/logos-bancos-br@' + BANCOS_CDN_VERSAO + '/logos/' + formato + '/' + ispb + '.' + formato;
+    }
+    function urlLogoBanco(ispb, formato) {
+        formato = formato || 'svg';
+        if (formato === 'svg' && BANCOS_LOCAIS.includes(ispb)) return 'assets/bancos/' + ispb + '.svg';
+        return urlLogoBancoCDN(ispb, formato);
+    }
+    function detectarBancoPorNome(nome) {
+        const n = normalizarTexto(nome).replace(/[^a-z0-9]+/g, ' ').trim();
+        if (!n) return null;
+        const palavras = n.split(' ');
+        for (const b of BANCOS_TOPO) {
+            for (const a of b.apelidos) {
+                const al = normalizarTexto(a).replace(/[^a-z0-9]+/g, ' ').trim();
+                if (!al) continue;
+                if (n === al || palavras.includes(al) || (al.includes(' ') && n.includes(al))) return b;
+            }
+        }
+        return null;
+    }
+    function detectarBanco(conta) {
+        if (!conta) return null;
+        if (conta.banco) {
+            const b = BANCOS_TOPO.find(x => x.ispb === String(conta.banco));
+            if (b) return b;
+            return { ispb: String(conta.banco), compe: conta.compe || '', nome: conta.nome || 'Banco' };
+        }
+        return detectarBancoPorNome(conta.nome);
+    }
+    function logoBancoHTML(conta, tamanho) {
+        const banco = detectarBanco(conta);
+        if (!banco) return null;
+        const t = tamanho || 40;
+        const passo = BANCOS_LOCAIS.includes(banco.ispb) ? 'svg-local' : 'svg-cdn';
+        return '<img class="logo-banco-img" src="' + urlLogoBanco(banco.ispb) + '" data-ispb="' + banco.ispb + '" data-passo="' + passo + '" alt="' + escapar(banco.nome) + '" loading="lazy" style="width:' + t + 'px;height:' + t + 'px;">';
+    }
+    function iconeContaHTML(conta, tamanho) {
+        const nome = (conta && conta.nome) || '';
+        const logo = logoBancoHTML(conta, tamanho || 40);
+        if (logo) return logo;
+        if (normalizarTexto(nome).includes('carteira')) return '<span style="font-size:24px;">💰</span>';
+        if (conta && conta.tipo === 'credito') return '<span style="font-size:24px;">💳</span>';
+        const inicial = (nome.trim().charAt(0) || 'B').toUpperCase();
+        return '<span class="conta-inicial">' + escapar(inicial) + '</span>';
+    }
+    function renderizarIconeConta(contaOuNome) {
+        // Compat: antes recebia só o nome; agora aceita a conta inteira.
+        const conta = (contaOuNome && typeof contaOuNome === 'object') ? contaOuNome : { nome: contaOuNome };
+        return iconeContaHTML(conta);
     }
     function renderizarDashboard() {
         getEl('saldo-total-valor').textContent = formatarMoeda(calcularSaldoTotal());
@@ -3741,7 +3843,7 @@
             const saldo = calcularSaldoConta(c.id);
             const div = document.createElement('div'); div.className = 'conta-item';
             const conferido = c.ultimaConciliacao ? ' • ✓ conferido em ' + new Date(c.ultimaConciliacao + 'T00:00:00').toLocaleDateString('pt-BR') : '';
-            div.innerHTML = '<div class="conta-info"><div class="conta-icone">' + renderizarIconeConta(c.nome) + '</div><div class="conta-detalhes"><div class="nome">' + escapar(c.nome) + '</div><div class="subtitulo">' + (c.incluirNoTotal ? 'Incluída' : 'Não incluída') + conferido + '</div></div></div><div class="conta-saldo" style="text-align:right;">' + formatarMoeda(saldo) + '<br><button class="btn-conciliar" style="width:auto;background:none;border:none;color:#059669;font-size:13px;font-weight:700;cursor:pointer;padding:2px 0;">✓ Conferir</button></div>';
+            div.innerHTML = '<div class="conta-info"><div class="conta-icone">' + renderizarIconeConta(c) + '</div><div class="conta-detalhes"><div class="nome">' + escapar(c.nome) + '</div><div class="subtitulo">' + (c.incluirNoTotal ? 'Incluída' : 'Não incluída') + conferido + '</div></div></div><div class="conta-saldo" style="text-align:right;">' + formatarMoeda(saldo) + '<br><button class="btn-conciliar" style="width:auto;background:none;border:none;color:#059669;font-size:13px;font-weight:700;cursor:pointer;padding:2px 0;">✓ Conferir</button></div>';
             div.addEventListener('click', () => abrirModalContas(c.id));
             div.querySelector('.btn-conciliar').addEventListener('click', (e) => { e.stopPropagation(); abrirConciliacao(c.id); });
             lista.appendChild(div);
@@ -3760,7 +3862,7 @@
                 const percentual = cartao.limite > 0 ? (fatura / cartao.limite) * 100 : 0;
                 const melhorDia = (cartao.diaFechamento || 1) + 1 > 31 ? 1 : (cartao.diaFechamento || 1) + 1;
                 const div = document.createElement('div'); div.className = 'cartao-resumo-item';
-                div.innerHTML = '<div class="cartao-resumo-header"><strong>' + escapar(cartao.nome) + '</strong><span>' + formatarMoeda(fatura) + '</span></div><div class="limite-barra-container"><div class="limite-barra"><div class="limite-barra-preenchida" style="width:' + Math.min(percentual, 100) + '%;"></div></div></div><div style="font-size:14px;">Limite: ' + formatarMoeda(cartao.limite) + ' | Disponível: ' + formatarMoeda(disponivel) + '</div><div class="cartao-datas"><span>📅 Vence dia ' + (cartao.diaVencimento || 10) + '</span><span class="melhor-dia-compra">✨ Melhor dia: ' + melhorDia + '</span></div>';
+                div.innerHTML = '<div class="cartao-resumo-header"><span style="display:flex;align-items:center;gap:8px;">' + iconeContaHTML(cartao, 28) + '<strong>' + escapar(cartao.nome) + '</strong></span><span>' + formatarMoeda(fatura) + '</span></div><div class="limite-barra-container"><div class="limite-barra"><div class="limite-barra-preenchida" style="width:' + Math.min(percentual, 100) + '%;"></div></div></div><div style="font-size:14px;">Limite: ' + formatarMoeda(cartao.limite) + ' | Disponível: ' + formatarMoeda(disponivel) + '</div><div class="cartao-datas"><span>📅 Vence dia ' + (cartao.diaVencimento || 10) + '</span><span class="melhor-dia-compra">✨ Melhor dia: ' + melhorDia + '</span></div>';
                 cartoesContainer.appendChild(div);
             });
         }
@@ -4070,6 +4172,10 @@
         renderizarListaContasModal();
         const conta = contaId ? contas.find(c => c.id === contaId) : null;
         getEl('nova-conta-nome').value = conta ? conta.nome : '';
+        bancoSelecionado = conta ? (conta.banco || (detectarBancoPorNome(conta.nome) || {}).ispb || null) : null;
+        const buscaBanco = getEl('buscar-banco'); if (buscaBanco) buscaBanco.value = '';
+        renderizarBancoPicker('');
+        atualizarPreviewBanco();
         const tipo = tipoForcado || (conta ? conta.tipo : 'normal');
         document.querySelector('input[name="tipo-conta"][value="' + tipo + '"]').checked = true;
         atualizarCamposTipoConta();
@@ -4088,9 +4194,85 @@
         const ul = getEl('lista-contas-modal'); if (!ul) return; ul.innerHTML = '';
         contas.forEach(c => {
             const li = document.createElement('li');
-            li.innerHTML = '<span>' + escapar(c.nome) + ' • ' + (c.tipo === 'credito' ? 'Cartão' : 'Conta') + '</span><span><button data-editar-conta="' + c.id + '" style="width:auto;margin:0 4px 0 0;padding:6px 10px;font-size:13px;">✏️</button><button data-excluir-conta="' + c.id + '" style="width:auto;margin:0;padding:6px 10px;font-size:13px;background:#fee2e2;color:#dc2626;">🗑️</button></span>';
+            li.innerHTML = '<span style="display:flex;align-items:center;gap:10px;min-width:0;">' + iconeContaHTML(c, 32) + '<span>' + escapar(c.nome) + ' • ' + (c.tipo === 'credito' ? 'Cartão' : 'Conta') + '</span></span><span><button data-editar-conta="' + c.id + '" style="width:auto;margin:0 4px 0 0;padding:6px 10px;font-size:13px;">✏️</button><button data-excluir-conta="' + c.id + '" style="width:auto;margin:0;padding:6px 10px;font-size:13px;background:#fee2e2;color:#dc2626;">🗑️</button></span>';
             ul.appendChild(li);
         });
+    }
+    // Seletor de banco (v3.75.0): grade com os bancos mais comuns + busca na
+    // base completa (cdn-index do logos-bancos-br, baixado sob demanda).
+    function renderizarBancoPicker(filtro) {
+        const grid = getEl('banco-picker'); if (!grid) return;
+        const q = normalizarTexto(filtro || '').replace(/[^a-z0-9]+/g, ' ').trim();
+        const palavras = q ? q.split(' ') : [];
+        const lista = BANCOS_TOPO.filter(b => {
+            if (!q) return true;
+            const alvo = normalizarTexto(b.nome + ' ' + b.apelidos.join(' ') + ' ' + (b.compe || '')).replace(/[^a-z0-9]+/g, ' ');
+            return palavras.every(p => alvo.includes(p));
+        });
+        let html = lista.map(b => {
+            const sel = bancoSelecionado === b.ispb ? ' selecionado' : '';
+            const logo = logoBancoHTML({ nome: b.nome, banco: b.ispb }, 40);
+            return '<button type="button" class="banco-picker-item' + sel + '" data-banco-ispb="' + b.ispb + '" data-banco-nome="' + escapar(b.nome) + '">' + logo + '<span>' + escapar(b.nome) + '</span></button>';
+        }).join('');
+        if (!lista.length) html = '<p style="grid-column:1/-1;font-size:13px;color:#6b7280;margin:4px 0;">Nenhum banco comum com esse nome. ' + (q.length >= 2 ? 'Tentando buscar na base completa…' : 'Digite pelo menos 2 letras para buscar na base completa.') + '</p>';
+        html += '<button type="button" class="banco-picker-item" data-banco-ispb="" data-banco-nome=""><span style="font-size:22px;">🏦</span><span>Outro / sem banco</span></button>';
+        grid.innerHTML = html;
+        grid.querySelectorAll('[data-banco-ispb]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                bancoSelecionado = btn.dataset.bancoIspb || null;
+                const nomeInput = getEl('nova-conta-nome');
+                if (bancoSelecionado && nomeInput && !nomeInput.value.trim()) nomeInput.value = btn.dataset.bancoNome;
+                atualizarPreviewBanco();
+                renderizarBancoPicker(getEl('buscar-banco') ? getEl('buscar-banco').value : '');
+            });
+        });
+        if (q.length >= 2 && !lista.length) buscarBancoNaBaseCompleta(q);
+    }
+    async function buscarBancoNaBaseCompleta(q) {
+        const grid = getEl('banco-picker'); if (!grid) return;
+        try {
+            if (!bancosIndiceCompleto) {
+                const res = await fetch('https://cdn.jsdelivr.net/gh/rzmt/logos-bancos-br@' + BANCOS_CDN_VERSAO + '/data/cdn-index.min.json');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                bancosIndiceCompleto = await res.json();
+            }
+            const inst = (bancosIndiceCompleto && bancosIndiceCompleto.institutions) || {};
+            // Evita misturar resultados de uma busca antiga com o texto atual.
+            const buscaAtual = getEl('buscar-banco');
+            if (!buscaAtual || normalizarTexto(buscaAtual.value).replace(/[^a-z0-9]+/g, ' ').trim() !== q) return;
+            const achados = [];
+            for (const ispb in inst) {
+                const e = inst[ispb]; if (!e || e[2] !== 3) continue; // só quem tem logo
+                const nome = e[1] || '';
+                const alvo = normalizarTexto(nome).replace(/[^a-z0-9]+/g, ' ');
+                if (q.split(' ').every(p => alvo.includes(p))) achados.push({ ispb: e[3] || ispb, nome });
+                if (achados.length >= 12) break;
+            }
+            if (!achados.length) { grid.innerHTML += '<p style="grid-column:1/-1;font-size:13px;color:#6b7280;">Nada na base completa para "' + escapar(q) + '".</p>'; return; }
+            const extras = achados.map(b => {
+                const logo = '<img class="logo-banco-img" src="' + urlLogoBanco(b.ispb) + '" data-ispb="' + b.ispb + '" data-passo="svg-cdn" alt="' + escapar(b.nome) + '" loading="lazy" style="width:40px;height:40px;">';
+                return '<button type="button" class="banco-picker-item" data-banco-ispb="' + b.ispb + '" data-banco-nome="' + escapar(b.nome) + '">' + logo + '<span>' + escapar(b.nome) + '</span></button>';
+            }).join('');
+            grid.innerHTML += extras;
+            grid.querySelectorAll('[data-banco-ispb]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    bancoSelecionado = btn.dataset.bancoIspb || null;
+                    const nomeInput = getEl('nova-conta-nome');
+                    if (bancoSelecionado && nomeInput && !nomeInput.value.trim()) nomeInput.value = btn.dataset.bancoNome;
+                    atualizarPreviewBanco();
+                });
+            });
+        } catch (e) {
+            grid.innerHTML += '<p style="grid-column:1/-1;font-size:13px;color:#6b7280;">Sem conexão para buscar na base completa — os bancos principais estão acima.</p>';
+        }
+    }
+    function atualizarPreviewBanco() {
+        const prev = getEl('banco-escolhido-preview'); if (!prev) return;
+        const nome = (getEl('nova-conta-nome') || {}).value || '';
+        const conta = { nome, banco: bancoSelecionado || undefined };
+        const banco = detectarBanco(conta);
+        if (!banco) { prev.innerHTML = '<span style="font-size:13px;color:#6b7280;">Sem logo — vai aparecer a inicial da conta.</span>'; return; }
+        prev.innerHTML = '<span style="display:flex;align-items:center;gap:10px;">' + logoBancoHTML(conta, 36) + '<span style="font-size:14px;"><strong>' + escapar(banco.nome) + '</strong>' + (banco.compe ? ' • código ' + escapar(banco.compe) : '') + '</span></span>';
     }
     // Duplicar transação: abre o modal já preenchido com os dados da
     // original, mas como uma transação NOVA (sem id de edição) e com a
@@ -4241,6 +4423,12 @@
     // receita no destino, marcadas com transferencia: true. As pernas movem
     // os saldos, mas NÃO contam como receita/despesa do mês (os agregados
     // filtram t.transferencia) nem como gasto em nenhum card.
+    function atualizarLogosTransferencia() {
+        const o = contas.find(c => c.id === (getEl('transf-origem') || {}).value);
+        const d = contas.find(c => c.id === (getEl('transf-destino') || {}).value);
+        const lo = getEl('transf-origem-logo'); if (lo) lo.innerHTML = o ? iconeContaHTML(o, 32) : '';
+        const ld = getEl('transf-destino-logo'); if (ld) ld.innerHTML = d ? iconeContaHTML(d, 32) : '';
+    }
     function abrirModalTransferencia() {
         const normais = contas.filter(c => c.tipo === 'normal');
         if (normais.length < 2) { toast('Você precisa de pelo menos 2 contas para transferir.'); return; }
@@ -4248,6 +4436,7 @@
         getEl('transf-origem').innerHTML = opts;
         getEl('transf-destino').innerHTML = opts;
         getEl('transf-destino').selectedIndex = 1;
+        atualizarLogosTransferencia();
         getEl('transf-valor').value = '';
         getEl('transf-data').valueAsDate = new Date();
         getEl('transf-descricao').value = '';
@@ -4944,17 +5133,43 @@
             if (editandoContaId) {
                 const conta = contas.find(c => c.id === editandoContaId); if (!conta) return;
                 conta.nome = nome; conta.tipo = tipo;
+                conta.banco = bancoSelecionado || (detectarBancoPorNome(nome) || {}).ispb || '';
                 if (tipo === 'normal') { conta.saldoInicial = converterMoedaParaFloat(getEl('nova-conta-saldo-inicial').value); conta.incluirNoTotal = getEl('nova-conta-incluir-total').checked; delete conta.limite; }
                 else { conta.limite = converterMoedaParaFloat(getEl('cartao-limite').value); conta.diaFechamento = parseInt(getEl('cartao-dia-fechamento').value) || 1; conta.diaVencimento = parseInt(getEl('cartao-dia-vencimento').value) || 10; }
                 toast('Conta atualizada!');
             } else {
-                let nova = { id: gerarId(), nome, tipo };
+                let nova = { id: gerarId(), nome, tipo, banco: bancoSelecionado || (detectarBancoPorNome(nome) || {}).ispb || '' };
                 if (tipo === 'normal') { nova.saldoInicial = converterMoedaParaFloat(getEl('nova-conta-saldo-inicial').value); nova.incluirNoTotal = getEl('nova-conta-incluir-total').checked; }
                 else { nova.limite = converterMoedaParaFloat(getEl('cartao-limite').value); nova.diaFechamento = parseInt(getEl('cartao-dia-fechamento').value) || 1; nova.diaVencimento = parseInt(getEl('cartao-dia-vencimento').value) || 10; }
                 contas.push(nova); await salvarFirebase('contas', nova); toast('Conta criada!');
             }
             salvarLocal(); fecharModal(getEl('modal-contas')); atualizarTudo();
         });
+        // Logos de bancos (v3.75.0): se a imagem do logo falhar (offline sem o
+        // arquivo local ou sem o logo no CDN), tenta o PNG; se falhar de novo,
+        // troca pela inicial colorida — nunca deixa imagem quebrada.
+        document.addEventListener('error', (e) => {
+            const img = e.target;
+            if (!img || img.tagName !== 'IMG' || !img.classList.contains('logo-banco-img')) return;
+            const ispb = img.dataset.ispb; if (!ispb) return;
+            const passo = img.dataset.passo || 'svg-cdn';
+            if (passo === 'svg-local') { img.dataset.passo = 'svg-cdn'; img.src = urlLogoBancoCDN(ispb, 'svg'); }
+            else if (passo === 'svg-cdn') { img.dataset.passo = 'png-cdn'; img.src = urlLogoBancoCDN(ispb, 'png'); }
+            else {
+                const span = document.createElement('span');
+                span.className = 'conta-inicial';
+                span.textContent = (img.alt || 'B').trim().charAt(0).toUpperCase();
+                img.replaceWith(span);
+            }
+        }, true);
+        // Busca do seletor de banco + detecção ao digitar o nome da conta.
+        const buscaBancoInput = getEl('buscar-banco');
+        if (buscaBancoInput) buscaBancoInput.addEventListener('input', () => renderizarBancoPicker(buscaBancoInput.value));
+        const nomeContaInput = getEl('nova-conta-nome');
+        if (nomeContaInput) nomeContaInput.addEventListener('input', () => { if (!bancoSelecionado) atualizarPreviewBanco(); });
+        // Logos na transferência: atualizam quando troca a conta de origem/destino.
+        const selOrigem = getEl('transf-origem'); if (selOrigem) selOrigem.addEventListener('change', atualizarLogosTransferencia);
+        const selDestino = getEl('transf-destino'); if (selDestino) selDestino.addEventListener('change', atualizarLogosTransferencia);
         // Sugestão de categoria ao digitar a descrição (ideias 55/99):
         // só vale enquanto o usuário não tocou num chip de categoria.
         getEl('modal-descricao').addEventListener('change', () => {

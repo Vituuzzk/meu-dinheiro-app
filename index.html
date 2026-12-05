@@ -558,6 +558,10 @@
         <hr style="margin: 16px 0;">
         <h4>➕ Nova Conta</h4>
         <input type="text" id="nova-conta-nome" placeholder="Nome (ex: Nubank)">
+        <div id="banco-escolhido-preview" style="margin: 4px 0 8px;"></div>
+        <label style="font-size: 14px; color: #6b7280; margin-bottom: 4px; display: block;">🏦 Banco (toque para escolher)</label>
+        <input type="text" id="buscar-banco" placeholder="Buscar banco... (ex: Caixa, Inter)" style="margin-bottom: 4px;">
+        <div id="banco-picker" class="banco-picker"></div>
         <div class="tipo-conta-selector">
             <label><input type="radio" name="tipo-conta" value="normal" checked> 💰 Conta Normal</label>
             <label><input type="radio" name="tipo-conta" value="credito"> 💳 Cartão de Crédito</label>
@@ -814,9 +818,9 @@
             <button id="fechar-modal-transferencia" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
         </div>
         <label>De (conta de origem)</label>
-        <select id="transf-origem"></select>
+        <div style="display:flex;align-items:center;gap:10px;"><span id="transf-origem-logo" style="display:flex;align-items:center;flex-shrink:0;"></span><select id="transf-origem" style="flex:1;"></select></div>
         <label>Para (conta de destino)</label>
-        <select id="transf-destino"></select>
+        <div style="display:flex;align-items:center;gap:10px;"><span id="transf-destino-logo" style="display:flex;align-items:center;flex-shrink:0;"></span><select id="transf-destino" style="flex:1;"></select></div>
         <label>Valor (R$)</label>
         <input type="text" id="transf-valor" inputmode="decimal" placeholder="Ex.: 100,00">
         <label>Data</label>
