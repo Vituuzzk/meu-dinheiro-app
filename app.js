@@ -1,8 +1,8 @@
-// Meu Dinheiro v3.72.0 — lógica central. Firebase é opcional e carregado
+// Meu Dinheiro v3.73.0 — lógica central. Firebase é opcional e carregado
 // dinamicamente; sem ele o app funciona 100% offline com o banco local.
 (function(){
     "use strict";
-    const APP_VERSION = '3.72.0';
+    const APP_VERSION = '3.73.0';
     const DB_KEY = 'meu-dinheiro-db-v1';
     console.log('Meu Dinheiro v' + APP_VERSION);
 
@@ -23,7 +23,7 @@
         { nome: 'Saúde', icone: 'heart-pulse', cor: '#ef4444' },
         { nome: 'Educação', icone: 'book-open', cor: '#14b8a6' }
     ];
-    let preferencias = { tema: 'auto', paleta: 'verde', cor: '#059669' };
+    let preferencias = { tema: 'auto', paleta: 'nubank', cor: '#820AD1' };
     let mesAtual = new Date().getMonth();
     let anoAtual = new Date().getFullYear();
     let categoriaSelecionada = 'Alimentação';
@@ -168,7 +168,11 @@
                     orcamentos = db.orcamentos && typeof db.orcamentos === 'object' ? db.orcamentos : {};
                     if (typeof db.orcamentoTotal === 'number') orcamentoTotal = db.orcamentoTotal;
                     if (Array.isArray(db.categorias) && db.categorias.length) categorias = db.categorias;
-                    if (db.preferencias) preferencias = Object.assign({ tema: 'auto', paleta: 'verde', cor: '#059669' }, db.preferencias);
+                    if (db.preferencias) preferencias = Object.assign({ tema: 'auto', paleta: 'nubank', cor: '#820AD1' }, db.preferencias);
+                    // v3.73.0: a paleta padrão virou Nubank (roxo #820AD1). Quem
+                    // ainda estava no verde padrão (nunca escolheu uma cor) migra
+                    // uma vez só; quem escolheu outra cor mantém a sua.
+                    if (db.preferencias && db.preferencias.paleta === 'verde') { preferencias.paleta = 'nubank'; preferencias.cor = '#820AD1'; salvarLocal(); }
                     if (db.metaEconomia && typeof db.metaEconomia === 'object' && Number(db.metaEconomia.alvo) > 0) metaEconomia = normalizarMeta(db.metaEconomia);
                     if (Array.isArray(db.metasExtras)) metasExtras = db.metasExtras.map(normalizarMeta).filter(m => m && Number(m.alvo) > 0);
                     if (Array.isArray(db.atalhos)) { const antes = db.atalhos.length; atalhos = db.atalhos.map(normalizarAtalho).filter(Boolean); if (atalhos.length !== antes) salvarLocal(); }
@@ -204,9 +208,9 @@
     }
 
     // ---------- APARÊNCIA: tema + cores ----------
-    const PALETAS = { verde: '#059669', azul: '#2563eb', roxo: '#7c3aed', rosa: '#db2777', laranja: '#ea580c' };
+    const PALETAS = { nubank: '#820AD1', verde: '#059669', azul: '#2563eb', roxo: '#7c3aed', rosa: '#db2777', laranja: '#ea580c' };
     function aplicarPreferencias() {
-        const cor = PALETAS[preferencias.paleta] || preferencias.cor || '#059669';
+        const cor = PALETAS[preferencias.paleta] || preferencias.cor || '#820AD1';
         preferencias.cor = cor;
         document.documentElement.style.setProperty('--accent', cor);
         const modo = preferencias.tema === 'escuro' || (preferencias.tema === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -1067,7 +1071,7 @@
             + (meta.foto ? '<img src="' + escapar(meta.foto) + '" alt="" style="width:100%;height:110px;object-fit:cover;border-radius:12px;margin-bottom:10px;" onerror="this.style.display=\'none\'">' : '')
             + '<div style="display:flex;justify-content:space-between;align-items:baseline;"><strong style="font-size:17px;">' + escapar(meta.nome || 'Minha meta') + badges + '</strong><span style="font-size:14px;color:#6b7280;">' + pct + '%</span></div>'
             + '<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:15px;"><span>' + formatarMoeda(guardado) + ' guardados</span><span style="color:#6b7280;">de ' + formatarMoeda(alvo) + '</span></div>'
-            + '<div class="limite-barra-container"><div class="limite-barra"><div class="limite-barra-preenchida" style="width:' + pct + '%;background:' + (alcancada ? '#f59e0b' : 'var(--accent,#059669)') + ';"></div></div></div>'
+            + '<div class="limite-barra-container"><div class="limite-barra"><div class="limite-barra-preenchida" style="width:' + pct + '%;background:' + (alcancada ? '#f59e0b' : 'var(--accent,#820AD1)') + ';"></div></div></div>'
             + status
             + previsao
             + blocoPlano
@@ -4003,7 +4007,7 @@
         let html = '';
         categoriasPlanejadas.forEach(cat => {
             const limite = orcamentos[cat.nome]; const gasto = gastos[cat.nome] || 0; const percentual = limite > 0 ? (gasto / limite) * 100 : 0;
-            html += '<div class="orcamento-item"><div class="orcamento-header"><span>' + escapar(cat.nome) + '</span><span>' + formatarMoeda(gasto) + ' / ' + formatarMoeda(limite) + '</span></div><div class="limite-barra-container"><div class="limite-barra"><div class="limite-barra-preenchida" style="width:' + Math.min(percentual, 100) + '%;background:' + (percentual > 100 ? '#dc2626' : 'var(--accent,#059669)') + ';"></div></div></div><button data-remover-orcamento="' + escapar(cat.nome) + '" style="width:auto;margin:4px 0 0;padding:6px 10px;font-size:12px;background:#fee2e2;color:#dc2626;">Remover orçamento</button></div>';
+            html += '<div class="orcamento-item"><div class="orcamento-header"><span>' + escapar(cat.nome) + '</span><span>' + formatarMoeda(gasto) + ' / ' + formatarMoeda(limite) + '</span></div><div class="limite-barra-container"><div class="limite-barra"><div class="limite-barra-preenchida" style="width:' + Math.min(percentual, 100) + '%;background:' + (percentual > 100 ? '#dc2626' : 'var(--accent,#820AD1)') + ';"></div></div></div><button data-remover-orcamento="' + escapar(cat.nome) + '" style="width:auto;margin:4px 0 0;padding:6px 10px;font-size:12px;background:#fee2e2;color:#dc2626;">Remover orçamento</button></div>';
         });
         container.innerHTML = html;
         if (typeof Chart === 'undefined') return;
@@ -4071,7 +4075,7 @@
     // original, mas como uma transação NOVA (sem id de edição) e com a
     // data de hoje. Comprovante e áudio não são copiados — são arquivos
     // da transação original, não dados guardados no app.
-    function abrirModalTransacao(transacaoId, duplicar) {
+    function abrirModalTransacao(transacaoId, duplicar, tipoInicial) {
         editandoTransacaoId = duplicar ? null : (transacaoId || null);
         duplicandoTransacao = !!duplicar;
         categoriaEscolhidaManual = false; // Sugestão volta a valer até o usuário tocar num chip.
@@ -4094,8 +4098,8 @@
             getEl('modal-escopo').value = escopoDe(t);
             comprovanteNome = duplicar ? '' : (t.comprovante && String(t.comprovante).indexOf('data:') === 0 ? 'Comprovante anexado' : (t.comprovante || '')); comprovanteDados = duplicar ? '' : (t.comprovante && String(t.comprovante).indexOf('data:') === 0 ? t.comprovante : ''); audioGravado = duplicar ? false : !!t.audio;
         } else {
-            tipoTransacaoAtual = 'receita'; categoriaSelecionada = 'Alimentação';
-            getEl('modal-titulo').textContent = 'Nova receita';
+            tipoTransacaoAtual = tipoInicial === 'despesa' ? 'despesa' : 'receita'; categoriaSelecionada = 'Alimentação';
+            getEl('modal-titulo').textContent = tipoTransacaoAtual === 'despesa' ? 'Nova despesa' : 'Nova receita';
             getEl('modal-valor').value = ''; getEl('modal-descricao').value = ''; getEl('modal-observacao').value = ''; getEl('modal-tags').value = ''; getEl('modal-subcategoria').value = '';
             getEl('modal-repetir').value = 'nunca'; getEl('modal-receita-fixa').checked = false; getEl('modal-lembrar').checked = false; getEl('modal-recebido').checked = true;
             getEl('modal-escopo').value = 'pessoal';
@@ -4857,6 +4861,24 @@
             salvarLocal(); fecharModal(getEl('modal-atalho')); renderizarAtalhos(); toast('Atalho criado! Toque em "Lançar" para registrar. ⚡');
         });
         getEl('fab-adicionar').addEventListener('click', () => abrirModalTransacao(null));
+        // Ações rápidas estilo banco (v3.73.0): só atalhos para funções que já
+        // existem — Pix e Pagar abrem o lançamento como despesa (Pix já com a
+        // descrição preenchida), Depositar como receita, Transferir abre a
+        // transferência entre contas. Nada de funcionalidade nova.
+        const btnOlho = getEl('btn-ocultar-valores');
+        if (btnOlho) btnOlho.addEventListener('click', () => {
+            const ocultos = document.body.classList.toggle('valores-ocultos');
+            btnOlho.textContent = ocultos ? '🙈' : '👁️';
+            btnOlho.setAttribute('aria-label', ocultos ? 'Mostrar valores' : 'Ocultar valores');
+        });
+        const acaoPix = getEl('acao-pix');
+        if (acaoPix) acaoPix.addEventListener('click', () => { abrirModalTransacao(null, false, 'despesa'); getEl('modal-descricao').value = 'Pix'; getEl('modal-valor').focus(); });
+        const acaoPagar = getEl('acao-pagar');
+        if (acaoPagar) acaoPagar.addEventListener('click', () => { abrirModalTransacao(null, false, 'despesa'); getEl('modal-valor').focus(); });
+        const acaoDepositar = getEl('acao-depositar');
+        if (acaoDepositar) acaoDepositar.addEventListener('click', () => { abrirModalTransacao(null, false, 'receita'); getEl('modal-descricao').value = 'Depósito'; getEl('modal-valor').focus(); });
+        const acaoTransferir = getEl('acao-transferir');
+        if (acaoTransferir) acaoTransferir.addEventListener('click', () => abrirModalTransferencia());
         // Parcelar compra: prévia ao trocar o nº de vezes + confirmar
         const parcelarSel = getEl('parcelar-vezes'); if (parcelarSel) parcelarSel.addEventListener('change', atualizarPreviaParcelar);
         const btnParcelar = getEl('confirmar-parcelar'); if (btnParcelar) btnParcelar.addEventListener('click', () => { confirmarParcelamento(); });

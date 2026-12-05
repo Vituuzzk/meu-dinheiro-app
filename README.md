@@ -2,7 +2,7 @@
 
 **Meu Dinheiro** é um aplicativo de finanças pessoais completo, desenvolvido como um PWA (Progressive Web App) com HTML, CSS e JavaScript puro. Ele oferece controle de contas, cartões de crédito, transações, planejamento de orçamentos, empréstimos e muito mais, com uma interface moderna e intuitiva.
 
-![Versão](https://img.shields.io/badge/versão-3.72.0-green)
+![Versão](https://img.shields.io/badge/versão-3.73.0-purple)
 ![Licença](https://img.shields.io/badge/licença-MIT-blue)
 ![Status](https://img.shields.io/badge/status-Beta-orange)
 
@@ -11,6 +11,7 @@
 ## ✨ Funcionalidades
 
 - **Dashboard principal:** Saldo em contas, receitas e despesas do mês, saldo projetado.
+- **Visual de banco (v3.73.0):** Cara de banco inspirada no Nubank — roxo #820AD1, cabeçalho da conta com saudação e olho para mostrar/ocultar valores, ações rápidas (Pix, Pagar, Transferir, Depositar) ligadas às funções que já existiam, extrato em estilo bancário e card da meta com visual de Caixinha. A linha verde do saldo foi mantida.
 - **Gráfico do saldo:** No cartão do saldo, uma linha verde mostra a evolução do saldo nos últimos 6 meses, no estilo do Zeno — sem nenhum ícone no valor.
 - **Tema escuro corrigido:** Botões e campos que ficavam com texto invisível no escuro, seletor de mês, busca e gráficos agora seguem o tema.
 - **Tema escuro harmonizado:** Título do mês branco, botões de navegação escuros e subtítulos cinza claro no escuro, para nada sumir no fundo preto.

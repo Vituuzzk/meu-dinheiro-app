@@ -1,5 +1,5 @@
 {
-  "background_color": "#f0fdf4",
+  "background_color": "#F7F5FA",
   "description": "Aplicativo pessoal de finanças: contas, cartões, transações, orçamentos e empréstimos.",
   "display": "standalone",
   "icons": [
@@ -19,7 +19,7 @@
   "name": "Meu Dinheiro",
   "short_name": "Meu Dinheiro",
   "start_url": "index.html",
-  "theme_color": "#059669",
+  "theme_color": "#820AD1",
   "shortcuts": [
     {
       "name": "Novo lançamento",

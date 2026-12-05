@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>💰 Meu Dinheiro</title>
-    <meta name="theme-color" content="#059669">
+    <meta name="theme-color" content="#820AD1">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="stylesheet" href="css/style.css">
@@ -47,6 +47,10 @@
         </div>
 
         <div class="saldo-destaque">
+            <div class="saldo-conta-topo">
+                <div class="saldo-saudacao"><span class="saldo-avatar">👤</span> Olá, Victor</div>
+                <button class="btn-olho" id="btn-ocultar-valores" type="button" title="Mostrar/ocultar valores" aria-label="Ocultar valores">👁️</button>
+            </div>
             <div class="saldo-topo">
                 <div>
                     <div class="saldo-label">Saldo em contas</div>
@@ -64,6 +68,14 @@
                     <span style="font-weight: 700;" id="saldo-projetado-valor">R$ 0,00</span>
                 </div>
             </div>
+        </div>
+
+        <!-- AÇÕES RÁPIDAS ESTILO BANCO -->
+        <div class="acoes-banco" role="group" aria-label="Ações rápidas">
+            <button class="acao-banco" id="acao-pix" type="button"><span class="acao-icone">◆</span><span class="acao-rotulo">Pix</span></button>
+            <button class="acao-banco" id="acao-pagar" type="button"><span class="acao-icone">🧾</span><span class="acao-rotulo">Pagar</span></button>
+            <button class="acao-banco" id="acao-transferir" type="button"><span class="acao-icone">🔄</span><span class="acao-rotulo">Transferir</span></button>
+            <button class="acao-banco" id="acao-depositar" type="button"><span class="acao-icone">💰</span><span class="acao-rotulo">Depositar</span></button>
         </div>
 
         <button id="btn-compartilhar-resumo" class="btn-compartilhar">📤 Compartilhar resumo do mês</button>
@@ -341,7 +353,7 @@
         </div>
 
         <!-- META DE ECONOMIA -->
-        <div class="card" id="card-meta">
+        <div class="card card-caixinha" id="card-meta">
             <div class="card-header"><h3>🎯 Metas de economia</h3><a href="#" id="meta-editar-link" style="display: none;">Editar</a></div>
             <div id="meta-conteudo"></div>
         </div>
@@ -408,6 +420,7 @@
             <button id="btn-colar-extrato" class="btn-outline" style="width:100%;margin-top:10px;">📋 Colar extrato em texto</button>
         </div>
         <div class="card" style="padding: 0; overflow: hidden;">
+            <div class="extrato-cabecalho">📋 Extrato</div>
             <div id="transacoes-agrupadas-container">
                 <div id="empty-transacoes" class="empty-state" style="padding: 32px 20px;"><p>📭 Nenhuma transação.</p></div>
                 <div id="grupos-transacoes"></div>
@@ -466,7 +479,8 @@
             </select>
             <label style="font-size:14px;color:#6b7280;margin-top:12px;display:block;">Cor principal</label>
             <div id="paletas-container" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
-                <button type="button" class="paleta-btn" data-paleta="verde" data-cor="#059669" style="background:#059669;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Verde">✓</button>
+                <button type="button" class="paleta-btn" data-paleta="nubank" data-cor="#820AD1" style="background:#820AD1;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Nubank">✓</button>
+                <button type="button" class="paleta-btn" data-paleta="verde" data-cor="#059669" style="background:#059669;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Verde"></button>
                 <button type="button" class="paleta-btn" data-paleta="azul" data-cor="#2563eb" style="background:#2563eb;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Azul"></button>
                 <button type="button" class="paleta-btn" data-paleta="roxo" data-cor="#7c3aed" style="background:#7c3aed;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Roxo"></button>
                 <button type="button" class="paleta-btn" data-paleta="rosa" data-cor="#db2777" style="background:#db2777;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Rosa"></button>
