@@ -68,10 +68,53 @@
 
         <button id="btn-compartilhar-resumo" class="btn-compartilhar">📤 Compartilhar resumo do mês</button>
 
+        <!-- BUSCA GLOBAL -->
+        <div style="margin:12px 0;">
+            <input type="text" id="busca-global" placeholder="🔍 Buscar lançamento, conta ou meta... (tecla B)" style="margin:0;">
+            <div id="busca-global-resultados"></div>
+            <p style="font-size:12px;color:#6b7280;margin:4px 0 0;">Atalhos: N novo lançamento • B buscar • 1–4 telas • Esc fechar</p>
+        </div>
+
         <!-- QUANTO POSSO GASTAR POR DIA -->
         <div class="card" id="card-gasto-diario">
             <div class="card-header"><h3>💰 Quanto posso gastar por dia</h3></div>
             <div id="gasto-diario-conteudo"></div>
+        </div>
+
+        <!-- SALDO NO FIM DO MÊS -->
+        <div class="card" id="card-previsao-fim-mes">
+            <div class="card-header"><h3>🔮 Saldo no fim do mês</h3></div>
+            <div id="previsao-fim-mes-conteudo"></div>
+        </div>
+
+        <!-- CALENDÁRIO DE GASTOS DO MÊS -->
+        <div class="card" id="card-calendario">
+            <div class="card-header"><h3>📆 Calendário de gastos</h3></div>
+            <div id="calendario-conteudo"></div>
+        </div>
+
+        <!-- SEQUÊNCIA SEM GASTAR -->
+        <div class="card" id="card-sequencia">
+            <div class="card-header"><h3>🔥 Sequência sem gastar</h3></div>
+            <div id="sequencia-conteudo"></div>
+        </div>
+
+        <!-- GASTOS POR DIA DA SEMANA -->
+        <div class="card" id="card-dia-semana">
+            <div class="card-header"><h3>🗓️ Gastos por dia da semana</h3></div>
+            <div id="dia-semana-conteudo"></div>
+        </div>
+
+        <!-- GASTOS POR SEMANA DO MÊS -->
+        <div class="card" id="card-semanas-mes">
+            <div class="card-header"><h3>📊 Gastos por semana do mês</h3></div>
+            <div id="semanas-mes-conteudo"></div>
+        </div>
+
+        <!-- PREÇO SUBIU? -->
+        <div class="card" id="card-precos-subiram">
+            <div class="card-header"><h3>📈 Preço subiu?</h3></div>
+            <div id="precos-subiram-conteudo"></div>
         </div>
 
         <!-- PRÓXIMOS VENCIMENTOS -->
@@ -80,10 +123,100 @@
             <div id="vencimentos-conteudo"></div>
         </div>
 
+        <!-- CONTAS A PAGAR E RECEBER -->
+        <div class="card" id="card-contas-pagar-receber">
+            <div class="card-header"><h3>📋 Contas a pagar e receber</h3><a href="#" id="nova-conta-pagar-receber">+ Nova</a></div>
+            <div id="contas-pagar-receber-conteudo"></div>
+        </div>
+
+        <!-- ORDEM PARA QUITAR DÍVIDAS -->
+        <div class="card" id="card-ordem-quitacao">
+            <div class="card-header"><h3>💳 Ordem para quitar dívidas</h3></div>
+            <div id="ordem-quitacao-conteudo"></div>
+        </div>
+
+        <!-- RESUMO DO MÊS EM TEXTO -->
+        <div class="card" id="card-resumo-mes-texto">
+            <div class="card-header"><h3>📝 Resumo do mês em texto</h3></div>
+            <div id="resumo-mes-texto-conteudo"></div>
+        </div>
+
+        <!-- RESUMO DA SEMANA -->
+        <div class="card" id="card-resumo-semana">
+            <div class="card-header"><h3>📅 Resumo da semana</h3></div>
+            <div id="resumo-semana-conteudo"></div>
+        </div>
+
+        <!-- FLUXO DE CAIXA -->
+        <div class="card" id="card-fluxo-caixa">
+            <div class="card-header"><h3>💸 Fluxo de caixa — próximos 30 dias</h3></div>
+            <div id="fluxo-caixa-conteudo"></div>
+        </div>
+
+        <!-- GAMIFICAÇÃO -->
+        <div class="card" id="card-gamificacao">
+            <div class="card-header"><h3>🏆 Conquistas e desafios</h3></div>
+            <div id="gamificacao-conteudo"></div>
+        </div>
+
+        <!-- APRENDA TODO DIA -->
+        <div class="card" id="card-aprendizado">
+            <div class="card-header"><h3>🧠 Aprenda todo dia</h3></div>
+            <div id="aprendizado-conteudo"></div>
+        </div>
+
+        <!-- CONTAS DIVIDIDAS -->
+        <div class="card" id="card-divididas">
+            <div class="card-header"><h3>👥 Contas divididas</h3></div>
+            <div id="divididas-conteudo"></div>
+        </div>
+
+        <!-- CASA X PESSOAL -->
+        <div class="card" id="card-casa-pessoal">
+            <div class="card-header"><h3>🏠 Casa x pessoal</h3></div>
+            <div id="casa-pessoal-conteudo"></div>
+        </div>
+
+        <!-- FAMÍLIA E GRUPOS -->
+        <div class="card" id="card-familia">
+            <div class="card-header"><h3>👨‍👩‍👧 Família e grupos</h3></div>
+            <div id="familia-conteudo"></div>
+        </div>
+
+        <!-- POSSO GASTAR? -->
+        <div class="card" id="card-posso-gastar">
+            <div class="card-header"><h3>🤔 Posso gastar?</h3></div>
+            <div id="posso-gastar-conteudo"></div>
+        </div>
+
+        <!-- ONDE DÁ PARA ECONOMIZAR -->
+        <div class="card" id="card-vazamentos">
+            <div class="card-header"><h3>🔍 Onde dá para economizar</h3></div>
+            <div id="vazamentos-conteudo"></div>
+        </div>
+
+        <!-- SOBRA DO MÊS -->
+        <div class="card" id="card-sobra">
+            <div class="card-header"><h3>💸 Sobra do mês</h3></div>
+            <div id="sobra-conteudo"></div>
+        </div>
+
+        <!-- RESERVA DE EMERGÊNCIA -->
+        <div class="card" id="card-reserva">
+            <div class="card-header"><h3>🛡️ Reserva de emergência</h3></div>
+            <div id="reserva-conteudo"></div>
+        </div>
+
         <!-- FIXAS DO MÊS -->
         <div class="card" id="card-fixas">
             <div class="card-header"><h3>🔁 Fixas do mês</h3></div>
             <div id="fixas-conteudo"></div>
+        </div>
+
+        <!-- GASTOS RECORRENTES DETECTADOS -->
+        <div class="card" id="card-recorrentes">
+            <div class="card-header"><h3>🔁 Gastos recorrentes detectados</h3></div>
+            <div id="recorrentes-conteudo"></div>
         </div>
 
         <!-- REPETIR ÚLTIMO GASTO -->
@@ -103,6 +236,7 @@
                 <h3>Contas</h3>
                 <div style="display: flex; gap: 12px;">
                     <a href="#" id="ver-todas-contas">Ver todas</a>
+                    <a href="#" id="transferir-conta-link">Transferir</a>
                     <a href="#" id="adicionar-conta-principal" style="font-size: 18px; font-weight: 700;">＋</a>
                 </div>
             </div>
@@ -126,8 +260,64 @@
         </div>
 
         <div class="card">
+            <div class="card-header"><h3>📈 Receitas por categoria</h3></div>
+            <div id="grafico-receitas-container">
+                <canvas id="grafico-receitas"></canvas>
+                <div id="receitas-lista"></div>
+                <p id="receitas-resumo" style="margin: 12px 0 0; font-size: 14px; color: #6b7280; text-align: center;"></p>
+                <div id="empty-receitas" class="empty-state" style="display: none;"><p>📈 Nenhuma receita este mês.</p></div>
+            </div>
+        </div>
+
+        <!-- GASTOS POR CONTA -->
+        <div class="card" id="card-gastos-conta">
+            <div class="card-header"><h3>🏦 Gastos por conta</h3></div>
+            <div id="gastos-conta-conteudo"></div>
+        </div>
+
+        <!-- ORÇAMENTOS DO MÊS -->
+        <div class="card" id="card-orcamentos">
+            <div class="card-header"><h3>🎯 Orçamentos do mês</h3><a href="#" id="orcamentos-definir-link">Definir</a></div>
+            <div id="orcamentos-mes-conteudo"></div>
+        </div>
+
+        <!-- REGRA 50-30-20 -->
+        <div class="card" id="card-regra-503020">
+            <div class="card-header"><h3>⚖️ Regra 50-30-20</h3></div>
+            <div id="regra-503020-conteudo"></div>
+        </div>
+
+        <!-- SIMULADOR DE INVESTIMENTOS -->
+        <div class="card" id="card-sim-invest">
+            <div class="card-header"><h3>📈 Simulador de investimentos</h3></div>
+            <div id="sim-invest-conteudo"></div>
+        </div>
+
+        <!-- CARTEIRA DE INVESTIMENTOS -->
+        <div class="card" id="card-investimentos">
+            <div class="card-header"><h3>💼 Meus investimentos</h3></div>
+            <div id="investimentos-conteudo"></div>
+        </div>
+
+        <div class="card">
             <div class="card-header"><h3>💸 Maiores gastos do mês</h3></div>
             <div id="maiores-gastos-conteudo"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>🏪 Gastos por estabelecimento</h3></div>
+            <div id="estabelecimentos-conteudo"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3>⚠️ Gastos acima do normal</h3></div>
+            <div id="alerta-gastos-conteudo"></div>
+        </div>
+
+        <!-- DESAFIO DA SEMANA -->
+        <div class="card" id="card-desafio-semanal">
+            <div class="card-header"><h3>🏆 Desafio da semana</h3></div>
+            <div id="desafio-semanal-conteudo"></div>
         </div>
 
         <div class="card">
@@ -144,10 +334,22 @@
             </div>
         </div>
 
+        <!-- RESUMO DO ANO -->
+        <div class="card">
+            <div class="card-header"><h3>📅 Resumo do ano</h3></div>
+            <div id="resumo-ano-conteudo"></div>
+        </div>
+
         <!-- META DE ECONOMIA -->
         <div class="card" id="card-meta">
-            <div class="card-header"><h3>🎯 Meta de economia</h3><a href="#" id="meta-editar-link" style="display: none;">Editar</a></div>
+            <div class="card-header"><h3>🎯 Metas de economia</h3><a href="#" id="meta-editar-link" style="display: none;">Editar</a></div>
             <div id="meta-conteudo"></div>
+        </div>
+
+        <!-- COFRINHO DE TROCO -->
+        <div class="card" id="card-cofrinho-troco">
+            <div class="card-header"><h3>🪙 Cofrinho de troco</h3></div>
+            <div id="cofrinho-troco-conteudo"></div>
         </div>
 
         <!-- Seção Empréstimos (expansível) -->
@@ -173,9 +375,15 @@
             </div>
         </div>
 
-        <div class="card placeholder-card">
-            <div class="card-header"><h3>🐷 Seu Consultor Financeiro</h3><span class="badge-em-breve">Em breve</span></div>
-            <div class="placeholder-content"><p>Um porquinho virtual que fica feliz ou triste conforme sua saúde financeira.</p></div>
+        <div class="card" id="card-porquinho">
+            <div class="card-header"><h3>🐷 Porquinho consultor</h3></div>
+            <div id="porquinho-conteudo"></div>
+        </div>
+
+        <!-- SIMULADOR: E SE EU CORTASSE...? -->
+        <div class="card" id="card-simulador-corte">
+            <div class="card-header"><h3>✂️ E se eu cortasse...?</h3></div>
+            <div id="simulador-corte-conteudo"></div>
         </div>
     </div>
 
@@ -188,7 +396,16 @@
         </div>
         <div class="card" style="padding: 12px 16px; margin-bottom: 12px;">
             <input type="search" id="busca-transacoes" placeholder="🔍 Buscar por descrição, categoria ou conta..." autocomplete="off" style="margin: 0; padding: 12px 14px;">
+            <div class="filtros-transacoes">
+                <button type="button" class="filtro-chip ativo" data-filtro-tipo="todas">Todas</button>
+                <button type="button" class="filtro-chip" data-filtro-tipo="receita">📈 Receitas</button>
+                <button type="button" class="filtro-chip" data-filtro-tipo="despesa">📉 Despesas</button>
+                <select id="filtro-conta-transacoes" class="filtro-conta" aria-label="Filtrar por conta"><option value="">Todas as contas</option></select>
+            </div>
+            <div id="chips-tags" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;"></div>
             <div id="busca-transacoes-info" style="margin-top: 8px; font-size: 13px; color: #6b7280; display: none;"></div>
+            <button id="btn-importar-csv" class="btn-outline" style="width:100%;margin-top:10px;">📥 Importar extrato CSV (Nubank)</button>
+            <button id="btn-colar-extrato" class="btn-outline" style="width:100%;margin-top:10px;">📋 Colar extrato em texto</button>
         </div>
         <div class="card" style="padding: 0; overflow: hidden;">
             <div id="transacoes-agrupadas-container">
@@ -208,6 +425,21 @@
         <div class="card">
             <div class="card-header"><h3>📋 Meus Orçamentos</h3><a href="#" id="btn-definir-planejamento">Definir</a></div>
             <div id="planejamento-container"><div class="empty-state"><p>📝 Nenhum orçamento definido.</p></div></div>
+        </div>
+
+        <div class="card" id="card-relatorio">
+            <div class="card-header"><h3>📄 Relatório</h3></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <div style="flex:1;min-width:140px;"><label style="font-size:13px;color:#6b7280;">De</label><input type="date" id="relatorio-inicio"></div>
+                <div style="flex:1;min-width:140px;"><label style="font-size:13px;color:#6b7280;">Até</label><input type="date" id="relatorio-fim"></div>
+                <div style="min-width:140px;"><label style="font-size:13px;color:#6b7280;">Tipo</label><select id="relatorio-tipo"><option value="">Todas</option><option value="receita">Receitas</option><option value="despesa">Despesas</option></select></div>
+            </div>
+            <div id="relatorio-categorias" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
+            <div id="relatorio-resultado"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+                <button id="relatorio-imprimir" style="flex:1;background:#059669;">🖨️ Imprimir / PDF</button>
+                <button id="relatorio-csv" style="flex:1;background:#2563eb;">📊 Exportar CSV</button>
+            </div>
         </div>
     </div>
 
@@ -241,6 +473,17 @@
                 <button type="button" class="paleta-btn" data-paleta="laranja" data-cor="#ea580c" style="background:#ea580c;width:44px;height:44px;border-radius:50%;margin:0;padding:0;" title="Laranja"></button>
             </div>
             <button id="btn-toggle-tema" class="btn-outline" style="width:100%;margin-top:16px;">🌙 Alternar claro / escuro</button>
+            <label style="font-size:14px;color:#6b7280;margin-top:12px;display:block;">Tamanho da fonte</label>
+            <select id="select-fonte">
+                <option value="normal">Normal</option>
+                <option value="grande">Grande</option>
+                <option value="muito-grande">Muito grande</option>
+            </select>
+        </div>
+        <div class="card">
+            <h3>🔒 Privacidade e PIN</h3>
+            <p style="margin-bottom:12px;">Seus dados ficam guardados só no seu aparelho — e na sua conta do Google, se você entrou com o Google. Nada é enviado para outros servidores.</p>
+            <div id="pin-area"></div>
         </div>
         <div class="card">
             <h3>☁️ Sincronização</h3>
@@ -279,8 +522,21 @@
 
 <button class="fab" id="fab-adicionar">+</button>
 
+<!-- TELA DE BLOQUEIO POR PIN -->
+<div id="tela-bloqueio" style="display:none;position:fixed;inset:0;z-index:9999;background:#f9fafb;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;">
+    <div style="font-size:48px;">🔒</div>
+    <h2>Meu Dinheiro está bloqueado</h2>
+    <p style="color:#6b7280;">Digite o PIN de 4 dígitos para abrir o app.</p>
+    <input type="password" id="pin-desbloqueio" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center;font-size:28px;letter-spacing:12px;width:180px;">
+    <button id="btn-desbloquear" style="background:#059669;margin-top:12px;width:180px;">Desbloquear</button>
+    <p id="pin-erro" style="color:#dc2626;display:none;">PIN incorreto. Tente de novo.</p>
+</div>
+
 <!-- INPUT OCULTO PARA IMPORTAR BACKUP -->
 <input type="file" id="input-importar-backup" accept=".json,application/json" style="display: none;">
+
+<!-- INPUT OCULTO PARA IMPORTAR EXTRATO CSV -->
+<input type="file" id="input-importar-csv" accept=".csv,text/csv,.ofx,application/ofx" style="display: none;">
 
 <!-- MODAL CONTAS -->
 <div class="modal-overlay" id="modal-contas">
@@ -315,6 +571,14 @@
             <h2 id="modal-titulo">Nova receita</h2>
             <button id="fechar-modal-transacao" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
         </div>
+        <div style="margin-bottom: 16px;">
+            <label style="font-size: 14px; color: #6b7280; margin-bottom: 4px; display: block;">✍️ Ou digite e deixe o app preencher</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="texto-livre" placeholder="Ex.: coxinha 15 no nubank" style="flex: 1; margin: 0;">
+                <button type="button" id="btn-interpretar-texto" class="btn-acao" style="width: auto; margin: 0;">Preencher</button>
+            </div>
+            <div id="texto-livre-resultado" style="font-size: 13px; color: #6b7280; margin-top: 6px;"></div>
+        </div>
         <div style="display: flex; gap: 12px; margin-bottom: 20px;">
             <button id="tipo-receita-btn" class="tipo-transacao-btn ativo" style="flex: 1; background: #10b981;">📈 Receita</button>
             <button id="tipo-despesa-btn" class="tipo-transacao-btn" style="flex: 1; background: #9ca3af;">📉 Despesa</button>
@@ -322,7 +586,29 @@
         <label style="font-size: 14px; color: #6b7280; margin-bottom: 4px; display: block;">Valor</label>
         <div style="position: relative; display: flex; align-items: center;">
             <span style="position: absolute; left: 16px; font-size: 28px; font-weight: 700; color: #1f2937; pointer-events: none;">R$</span>
-            <input type="text" id="modal-valor" placeholder="0,00" class="moeda" style="font-size: 28px; font-weight: 700; padding: 16px 16px 16px 56px; text-align: left;">
+            <input type="text" id="modal-valor" inputmode="decimal" placeholder="0,00" class="moeda" style="font-size: 28px; font-weight: 700; padding: 16px 16px 16px 56px; text-align: left;">
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:6px;"><button type="button" data-calc-toggle style="width:auto;padding:4px 10px;font-size:13px;background:#f3f4f6;color:#374151;">🧮 Calculadora</button></div>
+        <div id="calculadora-teclas" style="display:none;margin-top:8px;">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+                <button type="button" data-calc="7" style="margin:0;padding:10px 0;">7</button>
+                <button type="button" data-calc="8" style="margin:0;padding:10px 0;">8</button>
+                <button type="button" data-calc="9" style="margin:0;padding:10px 0;">9</button>
+                <button type="button" data-calc="+" style="margin:0;padding:10px 0;">+</button>
+                <button type="button" data-calc="4" style="margin:0;padding:10px 0;">4</button>
+                <button type="button" data-calc="5" style="margin:0;padding:10px 0;">5</button>
+                <button type="button" data-calc="6" style="margin:0;padding:10px 0;">6</button>
+                <button type="button" data-calc="-" style="margin:0;padding:10px 0;">−</button>
+                <button type="button" data-calc="1" style="margin:0;padding:10px 0;">1</button>
+                <button type="button" data-calc="2" style="margin:0;padding:10px 0;">2</button>
+                <button type="button" data-calc="3" style="margin:0;padding:10px 0;">3</button>
+                <button type="button" data-calc="C" style="margin:0;padding:10px 0;">C</button>
+                <button type="button" data-calc="0" style="margin:0;padding:10px 0;">0</button>
+                <button type="button" data-calc="." style="margin:0;padding:10px 0;">,</button>
+                <button type="button" data-calc="⌫" style="margin:0;padding:10px 0;">⌫</button>
+                <button type="button" data-calc="=" style="margin:0;padding:10px 0;background:#059669;">=</button>
+            </div>
+            <div id="calc-expr" style="font-size:13px;color:#6b7280;margin-top:6px;text-align:right;"></div>
         </div>
         <label style="font-size: 14px; color: #6b7280; margin: 16px 0 4px; display: block;">Conta</label>
         <select id="modal-conta"><option value="">Selecione a conta...</option></select>
@@ -361,6 +647,15 @@
                 <input type="text" id="modal-observacao" placeholder="Opcional">
                 <label style="display: block; margin-top: 12px;">Tags</label>
                 <input type="text" id="modal-tags" placeholder="Ex: urgente, família">
+                <label style="display: block; margin-top: 12px;">Subcategoria</label>
+                <input type="text" id="modal-subcategoria" list="lista-subcategorias" placeholder="Ex: Mercado, Lanche, Streaming">
+                <datalist id="lista-subcategorias"></datalist>
+                <label style="display: block; margin-top: 12px;">Escopo</label>
+                <select id="modal-escopo">
+                    <option value="pessoal">👤 Pessoal — só meu</option>
+                    <option value="casa">🏠 Da casa — gasto comum</option>
+                    <option value="privado">🔒 Privado — não detalhar no resumo</option>
+                </select>
                 <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px;"><input type="checkbox" id="modal-lembrar"> Lembrar-me</label>
             </div>
         </details>
@@ -410,6 +705,45 @@
     </div>
 </div>
 
+<!-- MODAL CONTA A PAGAR/RECEBER -->
+<div class="modal-overlay" id="modal-conta-pagar-receber">
+    <div class="modal">
+        <div style="display: flex; justify-content: space-between;">
+            <h2>📋 Nova conta</h2>
+            <button id="fechar-modal-conta-pagar-receber" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
+        </div>
+        <label>Descrição</label>
+        <input type="text" id="cpr-descricao" placeholder="Ex: Aluguel, Conta de luz, Cliente X">
+        <label>Tipo</label>
+        <select id="cpr-tipo">
+            <option value="pagar">📤 A pagar</option>
+            <option value="receber">📥 A receber</option>
+        </select>
+        <label>Valor</label>
+        <input type="text" id="cpr-valor" class="moeda" placeholder="R$ 0,00">
+        <label>Vencimento</label>
+        <input type="date" id="cpr-vencimento">
+        <label>Categoria</label>
+        <select id="cpr-categoria"></select>
+        <label>Conta</label>
+        <select id="cpr-conta"></select>
+        <label>Forma de pagamento</label>
+        <select id="cpr-forma">
+            <option>Boleto</option>
+            <option>Pix</option>
+            <option>Cartão</option>
+            <option>Dinheiro</option>
+            <option>Outro</option>
+        </select>
+        <label>Recorrência</label>
+        <select id="cpr-recorrencia">
+            <option value="nunca">Só desta vez</option>
+            <option value="mensal">Todo mês (gera o próximo ao quitar)</option>
+        </select>
+        <button id="salvar-conta-pagar-receber" style="background: #059669; margin-top: 16px;">Agendar conta</button>
+    </div>
+</div>
+
 <!-- MODAL ATALHO (lançamento rápido) -->
 <div class="modal-overlay" id="modal-atalho">
     <div class="modal">
@@ -447,10 +781,146 @@
             <input type="text" id="meta-nome" placeholder="Ex: Caixinha Nubank, Viagem, Reserva">
             <label>Valor da meta</label>
             <input type="text" id="meta-alvo" class="moeda" placeholder="R$ 0,00">
+            <label>Foto da meta (link da imagem, opcional)</label>
+            <input type="text" id="meta-foto" placeholder="https://...">
+            <label>Recompensa quando bater a meta (opcional)</label>
+            <input type="text" id="meta-recompensa" placeholder="Ex.: Jantar fora, um dia de folga">
+            <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;"><input type="checkbox" id="meta-travada" style="width:auto;height:auto;"> Travar saques (perguntar antes de sacar)</label>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:14px;"><input type="checkbox" id="meta-prazo-longo" style="width:auto;height:auto;"> Meta de longo prazo (mais de 1 ano)</label>
         </div>
         <label id="meta-guardado-label">Quanto você já guardou?</label>
         <input type="text" id="meta-guardado" class="moeda" placeholder="R$ 0,00">
         <button id="salvar-meta" style="background: #059669;">Salvar meta</button>
+    </div>
+</div>
+
+<!-- MODAL TRANSFERÊNCIA ENTRE CONTAS -->
+<div class="modal-overlay" id="modal-transferencia">
+    <div class="modal">
+        <div style="display: flex; justify-content: space-between;">
+            <h2>🔄 Transferir entre contas</h2>
+            <button id="fechar-modal-transferencia" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
+        </div>
+        <label>De (conta de origem)</label>
+        <select id="transf-origem"></select>
+        <label>Para (conta de destino)</label>
+        <select id="transf-destino"></select>
+        <label>Valor (R$)</label>
+        <input type="text" id="transf-valor" inputmode="decimal" placeholder="Ex.: 100,00">
+        <label>Data</label>
+        <input type="date" id="transf-data">
+        <label>Descrição (opcional)</label>
+        <input type="text" id="transf-descricao" placeholder="Ex.: Guardar na caixinha">
+        <p style="font-size:13px;color:#6b7280;">A transferência move o dinheiro entre as contas sem contar como receita nem como despesa do mês.</p>
+        <button id="salvar-transferencia" style="background: #059669; margin-top: 8px;">Transferir</button>
+    </div>
+</div>
+
+<!-- MODAL VER COMPROVANTE -->
+<div class="modal-overlay" id="modal-comprovante">
+    <div class="modal">
+        <div style="display: flex; justify-content: space-between;">
+            <h2 id="comprovante-viewer-titulo">📎 Comprovante</h2>
+            <button id="fechar-modal-comprovante" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
+        </div>
+        <div id="comprovante-viewer-conteudo" style="margin: 12px 0;"></div>
+        <a id="comprovante-viewer-baixar" href="#" download="comprovante" style="display:block;text-align:center;font-weight:600;color:#2563eb;">⬇️ Baixar comprovante</a>
+    </div>
+</div>
+
+<!-- MODAL SAQUE DA META -->
+<div class="modal-overlay" id="modal-saque-meta">
+    <div class="modal">
+        <div style="display: flex; justify-content: space-between;">
+            <h2>💸 Sacar da meta</h2>
+            <button id="fechar-modal-saque-meta" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
+        </div>
+        <p id="saque-meta-resumo" style="margin-bottom: 16px; color: #6b7280;"></p>
+        <label>Quanto sacar?</label>
+        <input type="text" id="saque-meta-valor" class="moeda" placeholder="R$ 0,00">
+        <label>Motivo do saque</label>
+        <select id="saque-meta-motivo">
+            <option value="Emergência">Emergência</option>
+            <option value="Conta inesperada">Conta inesperada</option>
+            <option value="Presente">Presente</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Outro">Outro</option>
+        </select>
+        <button id="salvar-saque-meta" style="background: #dc2626; margin-top: 8px;">Sacar</button>
+    </div>
+</div>
+
+<!-- MODAL INVESTIMENTO -->
+<div class="modal-overlay" id="modal-investimento">
+    <div class="modal">
+        <div style="display: flex; justify-content: space-between;">
+            <h2>💼 Novo investimento</h2>
+            <button id="fechar-modal-investimento" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
+        </div>
+        <label>Nome</label>
+        <input type="text" id="inv-nome" placeholder="Ex.: CDB Nubank">
+        <label>Tipo</label>
+        <select id="inv-tipo">
+            <option value="CDB">CDB</option>
+            <option value="LCI">LCI (isento de IR)</option>
+            <option value="LCA">LCA (isento de IR)</option>
+            <option value="Tesouro Direto">Tesouro Direto</option>
+            <option value="Fundo">Fundo de investimento</option>
+            <option value="Ação">Ação</option>
+            <option value="FII">FII (fundo imobiliário)</option>
+            <option value="Outro">Outro</option>
+        </select>
+        <label>Valor aplicado (R$)</label>
+        <input type="text" id="inv-valor" inputmode="decimal" placeholder="Ex.: 500,00">
+        <label>Data da aplicação</label>
+        <input type="date" id="inv-data">
+        <label>Taxa (% ao ano, estimativa)</label>
+        <input type="number" id="inv-taxa" min="0" step="0.01" placeholder="Ex.: 13,65">
+        <p style="font-size:13px;color:#6b7280;">O valor atual é uma estimativa pela taxa informada. O IR regressivo é calculado sobre o rendimento (LCI/LCA são isentos).</p>
+        <button id="salvar-investimento" style="background: #059669; margin-top: 8px;">Salvar investimento</button>
+    </div>
+</div>
+
+<!-- MODAL APORTE EM INVESTIMENTO -->
+<div class="modal-overlay" id="modal-aporte-invest">
+    <div class="modal">
+        <div style="display: flex; justify-content: space-between;">
+            <h2>💰 Registrar aporte</h2>
+            <button id="fechar-modal-aporte-invest" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
+        </div>
+        <p id="aporte-invest-resumo" style="margin-bottom: 16px; color: #6b7280;"></p>
+        <label>Valor do aporte (R$)</label>
+        <input type="text" id="aporte-invest-valor" inputmode="decimal" placeholder="Ex.: 100,00">
+        <label>Data do aporte</label>
+        <input type="date" id="aporte-invest-data">
+        <button id="salvar-aporte-invest" style="background: #059669; margin-top: 8px;">Registrar aporte</button>
+    </div>
+</div>
+
+<!-- MODAL PARCELAR COMPRA -->
+<div class="modal-overlay" id="modal-parcelar">
+    <div class="modal">
+        <div style="display: flex; justify-content: space-between;">
+            <h2>🧾 Parcelar compra</h2>
+            <button id="fechar-modal-parcelar" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
+        </div>
+        <p id="parcelar-resumo" style="margin-bottom: 16px; color: #6b7280;"></p>
+        <label>Em quantas vezes?</label>
+        <select id="parcelar-vezes">
+            <option value="2">2×</option>
+            <option value="3" selected>3×</option>
+            <option value="4">4×</option>
+            <option value="5">5×</option>
+            <option value="6">6×</option>
+            <option value="7">7×</option>
+            <option value="8">8×</option>
+            <option value="9">9×</option>
+            <option value="10">10×</option>
+            <option value="11">11×</option>
+            <option value="12">12×</option>
+        </select>
+        <p id="parcelar-previa" style="margin: 12px 0; font-size: 14px; color: #374151;"></p>
+        <button id="confirmar-parcelar" style="background: #059669; margin-top: 8px;">Parcelar</button>
     </div>
 </div>
 
@@ -479,6 +949,65 @@
             <button id="fechar-modal-termos" style="width:auto;background:none;border:none;font-size:24px;cursor:pointer;">✕</button>
         </div>
         <p style="color:#374151;line-height:1.6;">O Meu Dinheiro é um aplicativo pessoal de organização financeira. Seus dados ficam salvos no seu aparelho e, se você entrar com o Google, também na sua conta do Firebase. O app não movimenta dinheiro, não faz pagamentos e não compartilha seus dados com terceiros. Você pode exportar ou apagar todos os seus dados quando quiser, em Perfil &gt; Limpar Meus Dados.</p>
+    </div>
+</div>
+
+<!-- MODAL IMPORTAR CSV -->
+<!-- MODAL COLAR EXTRATO -->
+<div class="modal-overlay" id="modal-colar-extrato">
+    <div class="modal">
+        <div style="display: flex; justify-content: space-between;">
+            <h2>📋 Colar extrato em texto</h2>
+            <button id="fechar-modal-colar-extrato" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
+        </div>
+        <p style="font-size:14px;color:#6b7280;margin-bottom:12px;">Cole o extrato copiado do banco ou do app, uma transação por linha. Ex.:<br><strong>05/12 Mercado 120,50</strong><br><strong>Uber 12,50</strong><br><strong>Salário recebido 2500</strong></p>
+        <textarea id="colar-extrato-texto" rows="8" placeholder="05/12 Mercado 120,50&#10;Uber 12,50&#10;Salário recebido 2500" style="width:100%;font-size:15px;"></textarea>
+        <button id="colar-extrato-ler" style="background: #059669; margin-top: 12px;">Ler texto</button>
+    </div>
+</div>
+
+<!-- MODAL CONCILIAÇÃO DE SALDO -->
+<div class="modal-overlay" id="modal-conciliacao">
+    <div class="modal">
+        <div style="display: flex; justify-content: space-between;">
+            <h2>⚖️ Conferir saldo</h2>
+            <button id="fechar-modal-conciliacao" style="width: auto; background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; margin: 0;">✕</button>
+        </div>
+        <p style="font-size:15px;margin-bottom:8px;">Conta: <strong id="conciliacao-conta"></strong></p>
+        <p style="font-size:15px;margin-bottom:12px;">Saldo no app: <strong id="conciliacao-saldo-app"></strong></p>
+        <label style="font-size:14px;color:#6b7280;">Saldo real (o que está no app do banco)</label>
+        <input type="text" id="conciliacao-saldo-real" class="moeda" inputmode="decimal" placeholder="0,00" style="font-size:18px;">
+        <div id="conciliacao-resultado" style="margin-top:12px;font-size:15px;"></div>
+        <div style="display:flex;gap:8px;margin-top:16px;">
+            <button id="conciliacao-verificar" style="flex:1;background:#059669;">Conferir</button>
+            <button id="conciliacao-ajustar" style="flex:1;background:#d97706;display:none;">Ajustar saldo</button>
+            <button id="conciliacao-registrar" style="flex:1;background:#6b7280;display:none;">Registrar</button>
+        </div>
+        <p id="conciliacao-historico" style="font-size:13px;color:#6b7280;margin-top:14px;"></p>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-importar-csv">
+    <div class="modal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2>📥 Importar extrato CSV</h2>
+            <button id="fechar-modal-importar-csv" style="width:auto;background:none;border:none;font-size:24px;cursor:pointer;">✕</button>
+        </div>
+        <p id="importar-csv-info" style="font-size:14px;color:#6b7280;margin-bottom:12px;"></p>
+        <label style="font-size:14px;color:#6b7280;">Conta de destino</label>
+        <select id="importar-csv-conta"></select>
+        <label style="font-size:14px;color:#6b7280;margin-top:12px;display:block;">Categoria padrão (para linhas sem categoria)</label>
+        <select id="importar-csv-categoria"></select>
+        <div id="importar-csv-resumo" style="font-size:14px;margin:14px 0 8px;"></div>
+        <div style="display:flex;gap:12px;margin-bottom:8px;font-size:13px;">
+            <a href="#" id="importar-csv-marcar-todas">✓ Marcar todas</a>
+            <a href="#" id="importar-csv-desmarcar-todas">✕ Desmarcar todas</a>
+        </div>
+        <div id="importar-csv-lista" style="max-height:300px;overflow-y:auto;"></div>
+        <div style="display:flex;gap:8px;margin-top:16px;">
+            <button id="importar-csv-confirmar" style="flex:2;background:#059669;">Importar</button>
+            <button id="importar-csv-cancelar" style="flex:1;background:#9ca3af;">Cancelar</button>
+        </div>
     </div>
 </div>
 

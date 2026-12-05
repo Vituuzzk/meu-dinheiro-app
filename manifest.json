@@ -1,1 +1,51 @@
-{"background_color":"#f0fdf4","description":"Aplicativo pessoal de finanças: contas, cartões, transações, orçamentos e empréstimos.","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"},{"purpose":"maskable","sizes":"any","src":"icon-maskable.svg","type":"image/svg+xml"}],"name":"Meu Dinheiro","short_name":"Meu Dinheiro","start_url":"index.html","theme_color":"#059669"}
+{
+  "background_color": "#f0fdf4",
+  "description": "Aplicativo pessoal de finanças: contas, cartões, transações, orçamentos e empréstimos.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "any",
+      "src": "icon-maskable.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "name": "Meu Dinheiro",
+  "short_name": "Meu Dinheiro",
+  "start_url": "index.html",
+  "theme_color": "#059669",
+  "shortcuts": [
+    {
+      "name": "Novo lançamento",
+      "short_name": "Novo",
+      "description": "Registrar um gasto ou receita",
+      "url": "index.html?novo=1",
+      "icons": [
+        {
+          "src": "icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Ver extrato",
+      "short_name": "Extrato",
+      "description": "Ver as transações do mês",
+      "url": "index.html?tela=transacoes",
+      "icons": [
+        {
+          "src": "icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ]
+}
