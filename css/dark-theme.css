@@ -390,3 +390,9 @@ body.dark-theme .extrato-cabecalho { color: #D8B4FE; border-bottom-color: #352A4
 body.dark-theme .card-caixinha { background: #241A33; border-color: #3D2C55; border-top-color: #820AD1; }
 body.dark-theme .card-caixinha .card-header h3 { color: #C084FC; }
 body.dark-theme .card-caixinha .limite-barra { background: #3D2C55; }
+/* ===== v3.74.0: seções + polimento nativo no escuro ===== */
+body.dark-theme .secao-nome { color: #ffffff; }
+body.dark-theme .secao-seta { color: #C084FC; }
+body.dark-theme .modal::before { background: #3D2C55; }
+body.dark-theme .menu-item.ativo span { background: #3B1470; }
+body.dark-theme .card:active { filter: brightness(1.08); }

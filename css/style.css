@@ -1083,3 +1083,114 @@ body.valores-ocultos .transacao-valor {
     filter: blur(6px);
     user-select: none;
 }
+
+/* ===== v3.74.0: seções da tela Principal + polimento de app nativo ===== */
+/* Tokens de design centralizados (cores, espaçamentos, raios, sombras).
+   Pensando no futuro app nativo (React Native): os estilos novos usam
+   estes tokens com valores simples (hex, px) — nada de função só de web
+   como color-mix — e os padrões de componente são os mesmos do nativo
+   (bottom sheet, abas inferiores, cartões). O CSS antigo continua como
+   está; a tokenização completa dele fica para a migração. */
+:root {
+    --radius-card: 24px;
+    --radius-sheet: 28px;
+    --radius-pill: 999px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --shadow-card: 0 2px 8px rgba(0,0,0,0.06);
+    --shadow-sheet: 0 -8px 32px rgba(0,0,0,0.18);
+    --color-surface: #ffffff;
+    --color-bg: #F7F5FA;
+    --color-text: #2E0A4E;
+    --color-muted: #6b7280;
+    --color-border: #EFE7FA;
+    --color-accent-soft: #F0E6FA;
+}
+
+/* --- Seções recolhíveis da tela Principal --- */
+.secao { margin-bottom: var(--space-5); }
+.secao .card { margin-bottom: var(--space-4); }
+.secao .card:last-child { margin-bottom: 0; }
+.secao-titulo {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 6px 4px 10px;
+    margin: 0;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+.secao-titulo:active {
+    transform: none;
+    background: transparent;
+    opacity: 0.6;
+}
+.secao-nome {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--color-text);
+    letter-spacing: -0.2px;
+}
+.secao-seta {
+    font-size: 16px;
+    color: var(--accent);
+    transition: transform 0.2s ease;
+}
+.secao.fechada .secao-seta { transform: rotate(-90deg); }
+.secao-conteudo { animation: fadeUp 0.25s ease both; }
+.secao.fechada .secao-conteudo { display: none; }
+
+/* --- Polimento nativo --- */
+/* Sem flash cinza ao tocar, sem barra de rolagem visível, rolagem com
+   momentum e sem o "puxar para atualizar" da página (coisa de site). */
+* { -webkit-tap-highlight-color: transparent; }
+html { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; width: 0; height: 0; }
+body {
+    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    padding-bottom: 108px;
+}
+.app-container { padding: calc(20px + env(safe-area-inset-top)) 16px 0; }
+button, a, .menu-item, .opcao-item { touch-action: manipulation; }
+
+/* Cartão responde ao toque (brilho leve; sem transform para não brigar
+   com a animação de entrada fadeUp, que fixa o transform do card). */
+.card { transition: filter 0.15s ease; }
+.card:active { filter: brightness(0.97); }
+
+/* Bottom sheet: folha de largura total, com fade do fundo escurecido,
+   rolagem com momentum e respiro para a safe-area inferior. */
+.modal-overlay.ativo { animation: fadeIn 0.2s ease both; }
+.modal {
+    width: 100%;
+    max-width: 480px;
+    padding-bottom: calc(26px + env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+/* Barra inferior: item ativo bem visível (ícone em círculo preenchido). */
+.menu-item.ativo { font-weight: 700; }
+.menu-item.ativo span {
+    background: var(--color-accent-soft);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.fab { bottom: calc(104px + env(safe-area-inset-bottom)); }

@@ -1,8 +1,8 @@
-// Meu Dinheiro v3.73.0 — lógica central. Firebase é opcional e carregado
+// Meu Dinheiro v3.74.0 — lógica central. Firebase é opcional e carregado
 // dinamicamente; sem ele o app funciona 100% offline com o banco local.
 (function(){
     "use strict";
-    const APP_VERSION = '3.73.0';
+    const APP_VERSION = '3.74.0';
     const DB_KEY = 'meu-dinheiro-db-v1';
     console.log('Meu Dinheiro v' + APP_VERSION);
 
@@ -4018,6 +4018,27 @@
     function atualizarTudo() { historicoPrecoAberto = null; atualizarCabecalho(); renderizarDashboard(); renderizarTransacoesAgrupadas(); renderizarEmprestimos(); if (getEl('tela-planejamento').classList.contains('ativa')) renderizarPlanejamento(); }
     function abrirModal(modalOverlay) { if (!modalOverlay) return; modalOverlay.style.display = 'flex'; setTimeout(() => modalOverlay.classList.add('ativo'), 10); }
     function fecharModal(modalOverlay) { if (!modalOverlay) return; modalOverlay.classList.remove('ativo'); setTimeout(() => { modalOverlay.style.display = 'none'; }, 300); }
+
+    // ---------- SEÇÕES DA TELA PRINCIPAL (v3.74.0) ----------
+    // Só organização visual: os cartões continuam os mesmos, só passam a
+    // viver dentro de <section> na Principal. O estado aberto/fechado fica
+    // em preferencias.secoes e persiste no banco local (meu-dinheiro-db-v1).
+    // O colapso é por estado (renderização condicional, como no nativo) —
+    // sem animação de altura, que seria gambiarra só de web.
+    const SECOES_PADRAO = { 'no-momento': true, metas: true, orcamentos: true, contas: true, analises: false, investimentos: false, familia: false, aprendizado: false };
+    function estadoSecoes() { if (!preferencias.secoes || typeof preferencias.secoes !== 'object') preferencias.secoes = Object.assign({}, SECOES_PADRAO); return preferencias.secoes; }
+    function aplicarSecoes() {
+        const estados = estadoSecoes();
+        document.querySelectorAll('.secao[data-secao]').forEach(sec => {
+            const chave = sec.dataset.secao;
+            const aberta = estados[chave] === undefined ? true : !!estados[chave];
+            sec.classList.toggle('fechada', !aberta);
+            const btn = sec.querySelector('.secao-titulo');
+            if (btn) btn.setAttribute('aria-expanded', aberta ? 'true' : 'false');
+        });
+    }
+    function alternarSecao(chave) { const estados = estadoSecoes(); estados[chave] = !(estados[chave] === undefined ? true : !!estados[chave]); salvarLocal(); aplicarSecoes(); }
+    function abrirSecao(chave) { const estados = estadoSecoes(); if (!estados[chave]) { estados[chave] = true; salvarLocal(); aplicarSecoes(); } }
     function preencherSelectContas() {
         const sel = getEl('modal-conta'); if (!sel) return;
         const atual = sel.value;
@@ -4895,6 +4916,10 @@
         getEl('toggle-emprestimos').addEventListener('click', () => { const content = getEl('emprestimos-content'); const icon = getEl('emprestimo-toggle-icon'); const aberto = content.style.display === 'none'; content.style.display = aberto ? 'block' : 'none'; icon.textContent = aberto ? '▲' : '▼'; });
         getEl('btn-adicionar-emprestimo').addEventListener('click', () => { getEl('emp-data').valueAsDate = new Date(); abrirModal(getEl('modal-emprestimo')); });
         document.querySelectorAll('[id^="fechar-modal"]').forEach(btn => btn.addEventListener('click', () => fecharModal(btn.closest('.modal-overlay'))));
+        // Bottom sheet fecha tocando no fundo escurecido (padrão de app nativo).
+        document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', (e) => { if (e.target === ov) fecharModal(ov); }));
+        // Seções recolhíveis da tela Principal (v3.74.0).
+        document.querySelectorAll('.secao-titulo').forEach(btn => btn.addEventListener('click', () => { const sec = btn.closest('.secao'); if (sec) alternarSecao(sec.dataset.secao); }));
         const btnFecharContas = getEl('btn-fechar-modal'); if (btnFecharContas) btnFecharContas.addEventListener('click', () => fecharModal(getEl('modal-contas')));
         document.querySelectorAll('input[name="tipo-conta"]').forEach(r => r.addEventListener('change', atualizarCamposTipoConta));
         getEl('salvar-emprestimo').addEventListener('click', async () => {
@@ -4984,7 +5009,7 @@
             const er = e.target.closest('[data-expandir-recorrentes]'); if (er) { expandirRecorrentes = true; renderizarRecorrentesDetectados(); return; }
             const rr = e.target.closest('[data-recolher-recorrentes]'); if (rr) { expandirRecorrentes = false; renderizarRecorrentesDetectados(); return; }
             const irM = e.target.closest('[data-ir-mes]'); if (irM) { mesAnteriorSelecao = mesAtual; anoAnteriorSelecao = anoAtual; mesAtual = parseInt(irM.dataset.irMes, 10); atualizarTudo(); return; }
-            const vc = e.target.closest('[data-vencimento]'); if (vc) { const partes = vc.dataset.vencimento.split(':'); if (partes[0] === 'cartao') { abrirModalContas(partes[1]); } else { const content = getEl('emprestimos-content'); if (content) content.style.display = 'block'; const ic = getEl('emprestimo-toggle-icon'); if (ic) ic.textContent = '▲'; const alvo = getEl('toggle-emprestimos'); if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+            const vc = e.target.closest('[data-vencimento]'); if (vc) { const partes = vc.dataset.vencimento.split(':'); if (partes[0] === 'cartao') { abrirModalContas(partes[1]); } else { abrirSecao('familia'); const content = getEl('emprestimos-content'); if (content) content.style.display = 'block'; const ic = getEl('emprestimo-toggle-icon'); if (ic) ic.textContent = '▲'; const alvo = getEl('toggle-emprestimos'); if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
             const hp = e.target.closest('[data-historico-preco]'); if (hp) { const chave = hp.dataset.historicoPreco; historicoPrecoAberto = (historicoPrecoAberto === chave) ? null : chave; renderizarPrecosSubiram(); return; }
             const bp = e.target.closest('[data-busca-porquinho]'); if (bp) { buscaTransacoes = bp.dataset.buscaPorquinho; filtroTipoTransacao = 'todas'; filtroContaTransacao = ''; filtroDiaTransacao = ''; filtroSemanaTransacao = null; const inp = getEl('busca-transacoes'); if (inp) inp.value = buscaTransacoes; renderizarTransacoesAgrupadas(); const item = document.querySelector('.menu-item[data-tela="transacoes"]'); if (item) item.click(); return; }
             const cf = e.target.closest('[data-categoria-filtro]'); if (cf) { buscaTransacoes = cf.dataset.categoriaFiltro; filtroTipoTransacao = cf.dataset.tipoFiltro || 'todas'; filtroContaTransacao = ''; filtroDiaTransacao = ''; filtroSemanaTransacao = null; const inp = getEl('busca-transacoes'); if (inp) inp.value = buscaTransacoes; renderizarTransacoesAgrupadas(); const item = document.querySelector('.menu-item[data-tela="transacoes"]'); if (item) item.click(); return; }
@@ -5365,7 +5390,7 @@
     // ---------- INICIALIZAÇÃO ----------
     function navegarMes(delta) { filtroDiaTransacao = ''; filtroSemanaTransacao = null; mesAnteriorSelecao = mesAtual; anoAnteriorSelecao = anoAtual; mesAtual += delta; if (mesAtual < 0) { mesAtual = 11; anoAtual--; } else if (mesAtual > 11) { mesAtual = 0; anoAtual++; } atualizarTudo(); }
     async function init() {
-        carregarLocal(); aplicarLancamentosRecorrentes(); aplicarRolloverOrcamento(); configurarMascaras(); atualizarCabecalho(); renderizarDashboard(); renderizarTransacoesAgrupadas(); renderizarEmprestimos(); configurarListeners();
+        carregarLocal(); aplicarLancamentosRecorrentes(); aplicarRolloverOrcamento(); configurarMascaras(); atualizarCabecalho(); renderizarDashboard(); renderizarTransacoesAgrupadas(); renderizarEmprestimos(); configurarListeners(); aplicarSecoes();
         renderizarPinArea();
         if (pinAtivo()) mostrarBloqueio();
         // Atalhos do PWA (ideia 88): ?novo=1 abre o lançamento, ?tela=

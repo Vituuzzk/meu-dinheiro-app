@@ -87,163 +87,102 @@
             <p style="font-size:12px;color:#6b7280;margin:4px 0 0;">Atalhos: N novo lançamento • B buscar • 1–4 telas • Esc fechar</p>
         </div>
 
-        <!-- QUANTO POSSO GASTAR POR DIA -->
-        <div class="card" id="card-gasto-diario">
+        <!-- CAIXINHA (META) — sempre visível no topo -->
+<div class="card card-caixinha" id="card-meta">
+            <div class="card-header"><h3>🎯 Metas de economia</h3><a href="#" id="meta-editar-link" style="display: none;">Editar</a></div>
+            <div id="meta-conteudo"></div>
+        </div>
+
+        <!-- SEÇÃO: ⏰ No momento -->
+        <section class="secao" data-secao="no-momento">
+            <button type="button" class="secao-titulo" aria-expanded="true">
+                <span class="secao-nome">⏰ No momento</span>
+                <span class="secao-seta" aria-hidden="true">▾</span>
+            </button>
+            <div class="secao-conteudo">
+<div class="card" id="card-gasto-diario">
             <div class="card-header"><h3>💰 Quanto posso gastar por dia</h3></div>
             <div id="gasto-diario-conteudo"></div>
         </div>
-
-        <!-- SALDO NO FIM DO MÊS -->
-        <div class="card" id="card-previsao-fim-mes">
-            <div class="card-header"><h3>🔮 Saldo no fim do mês</h3></div>
-            <div id="previsao-fim-mes-conteudo"></div>
-        </div>
-
-        <!-- CALENDÁRIO DE GASTOS DO MÊS -->
-        <div class="card" id="card-calendario">
-            <div class="card-header"><h3>📆 Calendário de gastos</h3></div>
-            <div id="calendario-conteudo"></div>
-        </div>
-
-        <!-- SEQUÊNCIA SEM GASTAR -->
-        <div class="card" id="card-sequencia">
-            <div class="card-header"><h3>🔥 Sequência sem gastar</h3></div>
-            <div id="sequencia-conteudo"></div>
-        </div>
-
-        <!-- GASTOS POR DIA DA SEMANA -->
-        <div class="card" id="card-dia-semana">
-            <div class="card-header"><h3>🗓️ Gastos por dia da semana</h3></div>
-            <div id="dia-semana-conteudo"></div>
-        </div>
-
-        <!-- GASTOS POR SEMANA DO MÊS -->
-        <div class="card" id="card-semanas-mes">
-            <div class="card-header"><h3>📊 Gastos por semana do mês</h3></div>
-            <div id="semanas-mes-conteudo"></div>
-        </div>
-
-        <!-- PREÇO SUBIU? -->
-        <div class="card" id="card-precos-subiram">
-            <div class="card-header"><h3>📈 Preço subiu?</h3></div>
-            <div id="precos-subiram-conteudo"></div>
-        </div>
-
-        <!-- PRÓXIMOS VENCIMENTOS -->
-        <div class="card" id="card-vencimentos">
-            <div class="card-header"><h3>📅 Próximos vencimentos</h3></div>
-            <div id="vencimentos-conteudo"></div>
-        </div>
-
-        <!-- CONTAS A PAGAR E RECEBER -->
-        <div class="card" id="card-contas-pagar-receber">
-            <div class="card-header"><h3>📋 Contas a pagar e receber</h3><a href="#" id="nova-conta-pagar-receber">+ Nova</a></div>
-            <div id="contas-pagar-receber-conteudo"></div>
-        </div>
-
-        <!-- ORDEM PARA QUITAR DÍVIDAS -->
-        <div class="card" id="card-ordem-quitacao">
-            <div class="card-header"><h3>💳 Ordem para quitar dívidas</h3></div>
-            <div id="ordem-quitacao-conteudo"></div>
-        </div>
-
-        <!-- RESUMO DO MÊS EM TEXTO -->
-        <div class="card" id="card-resumo-mes-texto">
-            <div class="card-header"><h3>📝 Resumo do mês em texto</h3></div>
-            <div id="resumo-mes-texto-conteudo"></div>
-        </div>
-
-        <!-- RESUMO DA SEMANA -->
-        <div class="card" id="card-resumo-semana">
-            <div class="card-header"><h3>📅 Resumo da semana</h3></div>
-            <div id="resumo-semana-conteudo"></div>
-        </div>
-
-        <!-- FLUXO DE CAIXA -->
-        <div class="card" id="card-fluxo-caixa">
-            <div class="card-header"><h3>💸 Fluxo de caixa — próximos 30 dias</h3></div>
-            <div id="fluxo-caixa-conteudo"></div>
-        </div>
-
-        <!-- GAMIFICAÇÃO -->
-        <div class="card" id="card-gamificacao">
-            <div class="card-header"><h3>🏆 Conquistas e desafios</h3></div>
-            <div id="gamificacao-conteudo"></div>
-        </div>
-
-        <!-- APRENDA TODO DIA -->
-        <div class="card" id="card-aprendizado">
-            <div class="card-header"><h3>🧠 Aprenda todo dia</h3></div>
-            <div id="aprendizado-conteudo"></div>
-        </div>
-
-        <!-- CONTAS DIVIDIDAS -->
-        <div class="card" id="card-divididas">
-            <div class="card-header"><h3>👥 Contas divididas</h3></div>
-            <div id="divididas-conteudo"></div>
-        </div>
-
-        <!-- CASA X PESSOAL -->
-        <div class="card" id="card-casa-pessoal">
-            <div class="card-header"><h3>🏠 Casa x pessoal</h3></div>
-            <div id="casa-pessoal-conteudo"></div>
-        </div>
-
-        <!-- FAMÍLIA E GRUPOS -->
-        <div class="card" id="card-familia">
-            <div class="card-header"><h3>👨‍👩‍👧 Família e grupos</h3></div>
-            <div id="familia-conteudo"></div>
-        </div>
-
-        <!-- POSSO GASTAR? -->
-        <div class="card" id="card-posso-gastar">
+<div class="card" id="card-posso-gastar">
             <div class="card-header"><h3>🤔 Posso gastar?</h3></div>
             <div id="posso-gastar-conteudo"></div>
         </div>
-
-        <!-- ONDE DÁ PARA ECONOMIZAR -->
-        <div class="card" id="card-vazamentos">
-            <div class="card-header"><h3>🔍 Onde dá para economizar</h3></div>
-            <div id="vazamentos-conteudo"></div>
+<div class="card" id="card-vencimentos">
+            <div class="card-header"><h3>📅 Próximos vencimentos</h3></div>
+            <div id="vencimentos-conteudo"></div>
         </div>
-
-        <!-- SOBRA DO MÊS -->
-        <div class="card" id="card-sobra">
-            <div class="card-header"><h3>💸 Sobra do mês</h3></div>
-            <div id="sobra-conteudo"></div>
+<div class="card" id="card-previsao-fim-mes">
+            <div class="card-header"><h3>🔮 Saldo no fim do mês</h3></div>
+            <div id="previsao-fim-mes-conteudo"></div>
         </div>
+            </div>
+        </section>
 
-        <!-- RESERVA DE EMERGÊNCIA -->
-        <div class="card" id="card-reserva">
+        <!-- SEÇÃO: 🎯 Metas e sonhos -->
+        <section class="secao" data-secao="metas">
+            <button type="button" class="secao-titulo" aria-expanded="true">
+                <span class="secao-nome">🎯 Metas e sonhos</span>
+                <span class="secao-seta" aria-hidden="true">▾</span>
+            </button>
+            <div class="secao-conteudo">
+<div class="card" id="card-reserva">
             <div class="card-header"><h3>🛡️ Reserva de emergência</h3></div>
             <div id="reserva-conteudo"></div>
         </div>
+<div class="card" id="card-sobra">
+            <div class="card-header"><h3>💸 Sobra do mês</h3></div>
+            <div id="sobra-conteudo"></div>
+        </div>
+<div class="card" id="card-cofrinho-troco">
+            <div class="card-header"><h3>🪙 Cofrinho de troco</h3></div>
+            <div id="cofrinho-troco-conteudo"></div>
+        </div>
+            </div>
+        </section>
 
-        <!-- FIXAS DO MÊS -->
-        <div class="card" id="card-fixas">
+        <!-- SEÇÃO: 🧾 Orçamentos -->
+        <section class="secao" data-secao="orcamentos">
+            <button type="button" class="secao-titulo" aria-expanded="true">
+                <span class="secao-nome">🧾 Orçamentos</span>
+                <span class="secao-seta" aria-hidden="true">▾</span>
+            </button>
+            <div class="secao-conteudo">
+<div class="card" id="card-orcamentos">
+            <div class="card-header"><h3>🎯 Orçamentos do mês</h3><a href="#" id="orcamentos-definir-link">Definir</a></div>
+            <div id="orcamentos-mes-conteudo"></div>
+        </div>
+<div class="card" id="card-regra-503020">
+            <div class="card-header"><h3>⚖️ Regra 50-30-20</h3></div>
+            <div id="regra-503020-conteudo"></div>
+        </div>
+<div class="card" id="card-fixas">
             <div class="card-header"><h3>🔁 Fixas do mês</h3></div>
             <div id="fixas-conteudo"></div>
         </div>
-
-        <!-- GASTOS RECORRENTES DETECTADOS -->
-        <div class="card" id="card-recorrentes">
+<div class="card" id="card-recorrentes">
             <div class="card-header"><h3>🔁 Gastos recorrentes detectados</h3></div>
             <div id="recorrentes-conteudo"></div>
         </div>
-
-        <!-- REPETIR ÚLTIMO GASTO -->
-        <div class="card" id="card-repetir-gasto">
-            <div class="card-header"><h3>⚡ Repetir último gasto</h3></div>
-            <div id="repetir-gasto-conteudo"></div>
+<div class="card" id="card-contas-pagar-receber">
+            <div class="card-header"><h3>📋 Contas a pagar e receber</h3><a href="#" id="nova-conta-pagar-receber">+ Nova</a></div>
+            <div id="contas-pagar-receber-conteudo"></div>
         </div>
-
-        <!-- LANÇAMENTOS RÁPIDOS -->
-        <div class="card" id="card-atalhos">
-            <div class="card-header"><h3>⚡ Lançamentos rápidos</h3></div>
-            <div id="atalhos-conteudo"></div>
+<div class="card" id="card-ordem-quitacao">
+            <div class="card-header"><h3>💳 Ordem para quitar dívidas</h3></div>
+            <div id="ordem-quitacao-conteudo"></div>
         </div>
+            </div>
+        </section>
 
-        <div class="card">
+        <!-- SEÇÃO: 🏦 Contas e cartões -->
+        <section class="secao" data-secao="contas">
+            <button type="button" class="secao-titulo" aria-expanded="true">
+                <span class="secao-nome">🏦 Contas e cartões</span>
+                <span class="secao-seta" aria-hidden="true">▾</span>
+            </button>
+            <div class="secao-conteudo">
+<div class="card" id="card-contas">
             <div class="card-header">
                 <h3>Contas</h3>
                 <div style="display: flex; gap: 12px;">
@@ -255,13 +194,25 @@
             <div id="lista-contas-resumo"></div>
             <div id="total-contas-resumo" style="margin-top: 12px; font-weight: 700; text-align: right; border-top: 1px solid #d1fae5; padding-top: 12px;"></div>
         </div>
-
-        <div class="card">
+<div class="card" id="card-cartoes">
             <div class="card-header"><h3>Cartões de crédito</h3><a href="#" id="adicionar-cartao-link">+ Adicionar</a></div>
             <div id="cartoes-resumo-container"></div>
         </div>
+<div class="card" id="card-gastos-conta">
+            <div class="card-header"><h3>🏦 Gastos por conta</h3></div>
+            <div id="gastos-conta-conteudo"></div>
+        </div>
+            </div>
+        </section>
 
-        <div class="card">
+        <!-- SEÇÃO: 📊 Análises -->
+        <section class="secao fechada" data-secao="analises">
+            <button type="button" class="secao-titulo" aria-expanded="false">
+                <span class="secao-nome">📊 Análises</span>
+                <span class="secao-seta" aria-hidden="true">▾</span>
+            </button>
+            <div class="secao-conteudo">
+<div class="card" id="card-despesas-categoria">
             <div class="card-header"><h3>Despesas por categoria</h3></div>
             <div id="grafico-container">
                 <canvas id="grafico-categorias"></canvas>
@@ -270,8 +221,7 @@
                 <div id="empty-despesas" class="empty-state" style="display: none;"><p>📊 Nenhuma despesa este mês.</p></div>
             </div>
         </div>
-
-        <div class="card">
+<div class="card" id="card-receitas-categoria">
             <div class="card-header"><h3>📈 Receitas por categoria</h3></div>
             <div id="grafico-receitas-container">
                 <canvas id="grafico-receitas"></canvas>
@@ -280,64 +230,43 @@
                 <div id="empty-receitas" class="empty-state" style="display: none;"><p>📈 Nenhuma receita este mês.</p></div>
             </div>
         </div>
-
-        <!-- GASTOS POR CONTA -->
-        <div class="card" id="card-gastos-conta">
-            <div class="card-header"><h3>🏦 Gastos por conta</h3></div>
-            <div id="gastos-conta-conteudo"></div>
+<div class="card" id="card-dia-semana">
+            <div class="card-header"><h3>🗓️ Gastos por dia da semana</h3></div>
+            <div id="dia-semana-conteudo"></div>
         </div>
-
-        <!-- ORÇAMENTOS DO MÊS -->
-        <div class="card" id="card-orcamentos">
-            <div class="card-header"><h3>🎯 Orçamentos do mês</h3><a href="#" id="orcamentos-definir-link">Definir</a></div>
-            <div id="orcamentos-mes-conteudo"></div>
+<div class="card" id="card-semanas-mes">
+            <div class="card-header"><h3>📊 Gastos por semana do mês</h3></div>
+            <div id="semanas-mes-conteudo"></div>
         </div>
-
-        <!-- REGRA 50-30-20 -->
-        <div class="card" id="card-regra-503020">
-            <div class="card-header"><h3>⚖️ Regra 50-30-20</h3></div>
-            <div id="regra-503020-conteudo"></div>
+<div class="card" id="card-precos-subiram">
+            <div class="card-header"><h3>📈 Preço subiu?</h3></div>
+            <div id="precos-subiram-conteudo"></div>
         </div>
-
-        <!-- SIMULADOR DE INVESTIMENTOS -->
-        <div class="card" id="card-sim-invest">
-            <div class="card-header"><h3>📈 Simulador de investimentos</h3></div>
-            <div id="sim-invest-conteudo"></div>
+<div class="card" id="card-vazamentos">
+            <div class="card-header"><h3>🔍 Onde dá para economizar</h3></div>
+            <div id="vazamentos-conteudo"></div>
         </div>
-
-        <!-- CARTEIRA DE INVESTIMENTOS -->
-        <div class="card" id="card-investimentos">
-            <div class="card-header"><h3>💼 Meus investimentos</h3></div>
-            <div id="investimentos-conteudo"></div>
+<div class="card" id="card-simulador-corte">
+            <div class="card-header"><h3>✂️ E se eu cortasse...?</h3></div>
+            <div id="simulador-corte-conteudo"></div>
         </div>
-
-        <div class="card">
+<div class="card" id="card-maiores-gastos">
             <div class="card-header"><h3>💸 Maiores gastos do mês</h3></div>
             <div id="maiores-gastos-conteudo"></div>
         </div>
-
-        <div class="card">
+<div class="card" id="card-estabelecimentos">
             <div class="card-header"><h3>🏪 Gastos por estabelecimento</h3></div>
             <div id="estabelecimentos-conteudo"></div>
         </div>
-
-        <div class="card">
+<div class="card" id="card-alerta-gastos">
             <div class="card-header"><h3>⚠️ Gastos acima do normal</h3></div>
             <div id="alerta-gastos-conteudo"></div>
         </div>
-
-        <!-- DESAFIO DA SEMANA -->
-        <div class="card" id="card-desafio-semanal">
-            <div class="card-header"><h3>🏆 Desafio da semana</h3></div>
-            <div id="desafio-semanal-conteudo"></div>
-        </div>
-
-        <div class="card">
+<div class="card" id="card-comparacao">
             <div class="card-header"><h3>📊 Comparado com o mês passado</h3></div>
             <div id="comparacao-conteudo"></div>
         </div>
-
-        <div class="card">
+<div class="card" id="card-evolucao">
             <div class="card-header"><h3>📈 Evolução dos últimos 6 meses</h3></div>
             <div id="evolucao-container">
                 <canvas id="grafico-evolucao"></canvas>
@@ -345,27 +274,63 @@
                 <p id="evolucao-resumo" style="margin: 12px 0 0; font-size: 15px; font-weight: 600; text-align: center;"></p>
             </div>
         </div>
-
-        <!-- RESUMO DO ANO -->
-        <div class="card">
+<div class="card" id="card-resumo-ano">
             <div class="card-header"><h3>📅 Resumo do ano</h3></div>
             <div id="resumo-ano-conteudo"></div>
         </div>
-
-        <!-- META DE ECONOMIA -->
-        <div class="card card-caixinha" id="card-meta">
-            <div class="card-header"><h3>🎯 Metas de economia</h3><a href="#" id="meta-editar-link" style="display: none;">Editar</a></div>
-            <div id="meta-conteudo"></div>
+<div class="card" id="card-resumo-mes-texto">
+            <div class="card-header"><h3>📝 Resumo do mês em texto</h3></div>
+            <div id="resumo-mes-texto-conteudo"></div>
         </div>
-
-        <!-- COFRINHO DE TROCO -->
-        <div class="card" id="card-cofrinho-troco">
-            <div class="card-header"><h3>🪙 Cofrinho de troco</h3></div>
-            <div id="cofrinho-troco-conteudo"></div>
+<div class="card" id="card-resumo-semana">
+            <div class="card-header"><h3>📅 Resumo da semana</h3></div>
+            <div id="resumo-semana-conteudo"></div>
         </div>
+<div class="card" id="card-fluxo-caixa">
+            <div class="card-header"><h3>💸 Fluxo de caixa — próximos 30 dias</h3></div>
+            <div id="fluxo-caixa-conteudo"></div>
+        </div>
+            </div>
+        </section>
 
-        <!-- Seção Empréstimos (expansível) -->
-        <div class="card">
+        <!-- SEÇÃO: 💼 Investimentos -->
+        <section class="secao fechada" data-secao="investimentos">
+            <button type="button" class="secao-titulo" aria-expanded="false">
+                <span class="secao-nome">💼 Investimentos</span>
+                <span class="secao-seta" aria-hidden="true">▾</span>
+            </button>
+            <div class="secao-conteudo">
+<div class="card" id="card-investimentos">
+            <div class="card-header"><h3>💼 Meus investimentos</h3></div>
+            <div id="investimentos-conteudo"></div>
+        </div>
+<div class="card" id="card-sim-invest">
+            <div class="card-header"><h3>📈 Simulador de investimentos</h3></div>
+            <div id="sim-invest-conteudo"></div>
+        </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: 👨‍👩‍👧 Família e casa -->
+        <section class="secao fechada" data-secao="familia">
+            <button type="button" class="secao-titulo" aria-expanded="false">
+                <span class="secao-nome">👨‍👩‍👧 Família e casa</span>
+                <span class="secao-seta" aria-hidden="true">▾</span>
+            </button>
+            <div class="secao-conteudo">
+<div class="card" id="card-casa-pessoal">
+            <div class="card-header"><h3>🏠 Casa x pessoal</h3></div>
+            <div id="casa-pessoal-conteudo"></div>
+        </div>
+<div class="card" id="card-familia">
+            <div class="card-header"><h3>👨‍👩‍👧 Família e grupos</h3></div>
+            <div id="familia-conteudo"></div>
+        </div>
+<div class="card" id="card-divididas">
+            <div class="card-header"><h3>👥 Contas divididas</h3></div>
+            <div id="divididas-conteudo"></div>
+        </div>
+<div class="card" id="card-emprestimos">
             <div class="card-header" id="toggle-emprestimos" style="cursor: pointer;">
                 <h3>💸 Empréstimos</h3>
                 <span id="emprestimo-toggle-icon">▼</span>
@@ -386,17 +351,50 @@
                 <button id="btn-adicionar-emprestimo" class="btn-acao destaque" style="margin-top: 12px; width: 100%;">＋ Novo Empréstimo</button>
             </div>
         </div>
+            </div>
+        </section>
 
-        <div class="card" id="card-porquinho">
+        <!-- SEÇÃO: 🏆 Aprendizado e desafios -->
+        <section class="secao fechada" data-secao="aprendizado">
+            <button type="button" class="secao-titulo" aria-expanded="false">
+                <span class="secao-nome">🏆 Aprendizado e desafios</span>
+                <span class="secao-seta" aria-hidden="true">▾</span>
+            </button>
+            <div class="secao-conteudo">
+<div class="card" id="card-gamificacao">
+            <div class="card-header"><h3>🏆 Conquistas e desafios</h3></div>
+            <div id="gamificacao-conteudo"></div>
+        </div>
+<div class="card" id="card-desafio-semanal">
+            <div class="card-header"><h3>🏆 Desafio da semana</h3></div>
+            <div id="desafio-semanal-conteudo"></div>
+        </div>
+<div class="card" id="card-sequencia">
+            <div class="card-header"><h3>🔥 Sequência sem gastar</h3></div>
+            <div id="sequencia-conteudo"></div>
+        </div>
+<div class="card" id="card-aprendizado">
+            <div class="card-header"><h3>🧠 Aprenda todo dia</h3></div>
+            <div id="aprendizado-conteudo"></div>
+        </div>
+<div class="card" id="card-calendario">
+            <div class="card-header"><h3>📆 Calendário de gastos</h3></div>
+            <div id="calendario-conteudo"></div>
+        </div>
+<div class="card" id="card-atalhos">
+            <div class="card-header"><h3>⚡ Lançamentos rápidos</h3></div>
+            <div id="atalhos-conteudo"></div>
+        </div>
+<div class="card" id="card-repetir-gasto">
+            <div class="card-header"><h3>⚡ Repetir último gasto</h3></div>
+            <div id="repetir-gasto-conteudo"></div>
+        </div>
+<div class="card" id="card-porquinho">
             <div class="card-header"><h3>🐷 Porquinho consultor</h3></div>
             <div id="porquinho-conteudo"></div>
         </div>
-
-        <!-- SIMULADOR: E SE EU CORTASSE...? -->
-        <div class="card" id="card-simulador-corte">
-            <div class="card-header"><h3>✂️ E se eu cortasse...?</h3></div>
-            <div id="simulador-corte-conteudo"></div>
-        </div>
+            </div>
+        </section>
     </div>
 
     <!-- TELA TRANSAÇÕES -->
