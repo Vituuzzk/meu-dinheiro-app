@@ -1088,7 +1088,10 @@ body.valores-ocultos .saldo-valor,
 body.valores-ocultos .resumo-item .valor,
 body.valores-ocultos #saldo-projetado-valor,
 body.valores-ocultos .conta-saldo,
-body.valores-ocultos .transacao-valor {
+body.valores-ocultos .transacao-valor,
+body.valores-ocultos .painel-numero,
+body.valores-ocultos .painel-heroi-valor,
+body.valores-ocultos .painel-media-valor {
     filter: blur(6px);
     user-select: none;
 }
@@ -1203,3 +1206,57 @@ button, a, .menu-item, .opcao-item { touch-action: manipulation; }
     justify-content: center;
 }
 .fab { bottom: calc(104px + env(safe-area-inset-bottom)); }
+
+/* ===== v3.76.0: tela Painel ===== */
+/* Layout de referência do Victor: saudação, herói verde escuro com o
+   dinheiro total, ações em destaque, 3 números, dupla rosca+evolução.
+   O herói é escuro nos dois temas (como o cartão roxo da Principal); o
+   resto usa os tokens da v3.74.0 e segue tema claro/escuro e paleta. */
+.painel-saudacao { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; }
+.painel-avatar { width: 52px; height: 52px; border-radius: 50%; background: #dcfce7; font-size: 28px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.painel-saudacao-titulo { font-size: 20px; font-weight: 800; color: var(--color-text); }
+.painel-saudacao-sub { font-size: 14px; color: #6b7280; margin-top: 2px; }
+body.dark-theme .painel-saudacao-titulo { color: #ffffff; }
+body.dark-theme .painel-saudacao-sub { color: #b0bec5; }
+
+.painel-heroi { background: linear-gradient(160deg, #07130c, #0d2818 55%, #14532d); border-radius: 24px; padding: 20px; margin-bottom: 16px; color: #ffffff; box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+.painel-heroi-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.painel-heroi-rotulo { font-size: 15px; color: #bbf7d0; display: flex; align-items: center; gap: 4px; }
+.painel-olho { background: none; border: none; color: #ffffff; font-size: 16px; padding: 2px 4px; width: auto; margin: 0; cursor: pointer; }
+.painel-mes-pill { display: flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.15); border-radius: 999px; padding: 2px 4px; }
+.painel-mes-seta { background: none; border: none; color: #ffffff; font-size: 20px; line-height: 1; padding: 2px 8px; width: auto; margin: 0; cursor: pointer; }
+#painel-mes-select { background: transparent; border: none; color: #ffffff; font-size: 14px; font-weight: 700; padding: 6px 2px; margin: 0; width: auto; cursor: pointer; }
+#painel-mes-select option { color: #111827; }
+.painel-heroi-valor { font-size: 40px; font-weight: 800; letter-spacing: -1px; margin-top: 12px; line-height: 1.1; word-break: break-word; }
+.painel-heroi-delta { font-size: 14px; font-weight: 600; margin-top: 6px; }
+.painel-heroi-grafico { height: 90px; margin-top: 12px; }
+.painel-heroi-grafico canvas { width: 100% !important; height: 100% !important; }
+
+.painel-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.painel-acao { display: flex; align-items: center; gap: 10px; background: #ffffff; border: 1px solid #EFE7FA; border-radius: 20px; padding: 14px; text-align: left; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.06); width: 100%; margin: 0; color: var(--color-text); }
+.painel-acao-icone { width: 44px; height: 44px; border-radius: 50%; background: #dcfce7; color: #059669; font-size: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.painel-acao-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.painel-acao-texto strong { font-size: 15px; }
+.painel-acao-texto small { font-size: 12px; color: #6b7280; }
+.painel-acao-seta { color: #9ca3af; font-size: 20px; flex-shrink: 0; }
+body.dark-theme .painel-acao { background: #211A2E; border-color: #352A4A; color: #ffffff; }
+body.dark-theme .painel-acao-texto small { color: #9ca3af; }
+body.dark-theme .painel-acao-icone { background: rgba(34,197,94,0.2); }
+
+.painel-resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+.painel-numero-bloco { background: #f9fafb; border-radius: 16px; padding: 14px 10px; text-align: center; }
+.painel-numero-rotulo { font-size: 13px; color: #6b7280; margin-bottom: 4px; }
+.painel-numero { font-size: 22px; font-weight: 800; line-height: 1.2; word-break: break-word; }
+body.dark-theme .painel-numero-bloco { background: rgba(255,255,255,0.06); }
+body.dark-theme .painel-numero-rotulo { color: #9ca3af; }
+
+.painel-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.painel-dupla .card { margin-bottom: 0; padding: 16px; }
+.painel-dupla-card .card-header { flex-wrap: wrap; gap: 4px; }
+.painel-dupla-card .card-header h3 { font-size: 15px; }
+.painel-dupla-card .card-header a { font-size: 13px; }
+.painel-media-diaria { margin-top: 12px; background: #f9fafb; border-radius: 12px; padding: 10px 12px; }
+.painel-media-rotulo { font-size: 12px; color: #6b7280; }
+.painel-media-valor { font-size: 20px; font-weight: 800; color: #059669; }
+body.dark-theme .painel-media-diaria { background: rgba(255,255,255,0.06); }
+body.dark-theme .painel-media-rotulo { color: #9ca3af; }

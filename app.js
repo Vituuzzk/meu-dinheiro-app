@@ -1,8 +1,8 @@
-// Meu Dinheiro v3.75.0 — lógica central. Firebase é opcional e carregado
+// Meu Dinheiro v3.76.0 — lógica central. Firebase é opcional e carregado
 // dinamicamente; sem ele o app funciona 100% offline com o banco local.
 (function(){
     "use strict";
-    const APP_VERSION = '3.75.0';
+    const APP_VERSION = '3.76.0';
     const DB_KEY = 'meu-dinheiro-db-v1';
     console.log('Meu Dinheiro v' + APP_VERSION);
 
@@ -39,6 +39,9 @@
     let planejamentoChartInstance = null;
     let evolucaoChartInstance = null;
     let sparklineChartInstance = null;
+    let painelEvolucaoChartInstance = null;
+    let painelCategoriasChartInstance = null;
+    let painelSaldoChartInstance = null;
     let receitasChartInstance = null;
     let metaEconomia = null;
     let atalhos = []; // Lançamentos rápidos: { id, descricao, valor, tipo, contaId, categoria }
@@ -222,7 +225,7 @@
         document.querySelectorAll('.paleta-btn').forEach(b => { b.textContent = b.dataset.paleta === preferencias.paleta ? '✓' : ''; });
         // Os gráficos guardam as cores de quando foram desenhados: redesenha com
         // as cores do tema atual (texto claro no escuro, escuro no claro).
-        if (typeof renderizarEvolucaoMensal === 'function') { renderizarEvolucaoMensal(); renderizarDespesasPorCategoria(); renderizarSparklineSaldo(); }
+        if (typeof renderizarEvolucaoMensal === 'function') { renderizarEvolucaoMensal(); renderizarDespesasPorCategoria(); renderizarSparklineSaldo(); if (typeof renderizarPainel === 'function') renderizarPainel(); }
     }
 
     // ---------- MÁSCARAS ----------
@@ -933,6 +936,290 @@
             { label: 'Despesas', data: ev.despesas, borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.08)', fill: true, tension: 0.35, pointRadius: 3 },
             { label: 'Patrimônio', data: ev.patrimonio, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.10)', fill: false, tension: 0.35, pointRadius: 3, yAxisID: 'y1' }
         ] }, options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: corTextoGrafico } }, tooltip: { callbacks: { label: (ctx) => ' ' + ctx.dataset.label + ': ' + formatarMoeda(ctx.parsed.y) } } }, scales: { y: { ticks: { color: corTextoGrafico, callback: (v) => 'R$ ' + Number(v).toLocaleString('pt-BR') }, grid: { color: escuro ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' } }, y1: { position: 'right', ticks: { color: corTextoGrafico, callback: (v) => 'R$ ' + Number(v).toLocaleString('pt-BR') }, grid: { display: false } }, x: { ticks: { color: corTextoGrafico }, grid: { display: false } } } } });
+    }
+
+    // ---------- PAINEL (v3.76.0) ----------
+    // Dashboard do mês inteiro numa só tela, sem rolar os 47 cartões da
+    // Principal. Só agrega o que já existe: nenhum cálculo novo de soma ou
+    // filtro aqui — receitas/despesas (calcularReceitasMes/DespesasMes),
+    // gasto por dia (calcularGastoDiario), evolução de 6 meses
+    // (calcularEvolucaoMensal), gastos por categoria
+    // (calcularGastosPorCategoria), vencimentos (calcularProximosVencimentos)
+    // e maiores despesas (despesasMesOrdenadas). Metas e orçamentos usam os
+    // mesmos dados e os mesmos limites de status do resto do app. Os
+    // gráficos só são (re)criados com a tela visível — canvas escondido
+    // nasce com tamanho zero — e são destruídos ao sair, como os demais.
+    function renderizarPainel() {
+        const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+        const visivel = !!(getEl('tela-painel') && getEl('tela-painel').classList.contains('ativa'));
+        const escuro = document.body.classList.contains('dark-theme');
+        const corTextoGrafico = escuro ? '#b0bec5' : '#666666';
+        const corGrade = escuro ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+
+        // Herói (layout de referência): dinheiro total, mês e a variação do
+        // mês contra o anterior, com a linha verde do saldo (mesma conta da
+        // sparkline da Principal — evolução acumulada dos últimos 6 meses).
+        const olhoHeroi = getEl('painel-btn-olho');
+        if (olhoHeroi) olhoHeroi.textContent = document.body.classList.contains('valores-ocultos') ? '🙈' : '👁️';
+        const elTotal = getEl('painel-saldo-total'); if (elTotal) elTotal.textContent = formatarMoeda(calcularSaldoTotal());
+        const elDelta = getEl('painel-delta-mes');
+        if (elDelta) {
+            const tot = calcularTotaisMes(mesAtual, anoAtual);
+            const saldoMesHeroi = Math.round((tot.receitas - tot.despesas) * 100) / 100;
+            const mAnt = mesAtual === 0 ? 11 : mesAtual - 1; const aAnt = mesAtual === 0 ? anoAtual - 1 : anoAtual;
+            const totAnt = calcularTotaisMes(mAnt, aAnt);
+            const saldoAnt = Math.round((totAnt.receitas - totAnt.despesas) * 100) / 100;
+            const delta = Math.round((saldoMesHeroi - saldoAnt) * 100) / 100;
+            if (tot.receitas === 0 && tot.despesas === 0 && totAnt.receitas === 0 && totAnt.despesas === 0) { elDelta.textContent = ''; }
+            else if (delta > 0) { elDelta.textContent = '↗ ' + formatarMoeda(delta) + ' este mês vs. ' + meses[mAnt]; elDelta.style.color = '#4ade80'; }
+            else if (delta < 0) { elDelta.textContent = '↘ ' + formatarMoeda(Math.abs(delta)) + ' este mês vs. ' + meses[mAnt]; elDelta.style.color = '#f87171'; }
+            else { elDelta.textContent = '➡️ Igual ao mês anterior (' + meses[mAnt] + ')'; elDelta.style.color = '#9ca3af'; }
+        }
+        const canvasSaldo = getEl('grafico-painel-saldo');
+        if (canvasSaldo) {
+            const evSaldo = calcularEvolucaoMensal();
+            const totalRecSaldo = evSaldo.receitas.reduce((s, v) => s + v, 0);
+            const totalDesSaldo = evSaldo.despesas.reduce((s, v) => s + v, 0);
+            if ((totalRecSaldo === 0 && totalDesSaldo === 0) || typeof Chart === 'undefined' || !visivel) {
+                canvasSaldo.style.display = 'none';
+                if (painelSaldoChartInstance) { painelSaldoChartInstance.destroy(); painelSaldoChartInstance = null; }
+            } else {
+                let acumulado = 0;
+                const saldoAcumulado = evSaldo.receitas.map((r, i) => { acumulado = Math.round((acumulado + r - evSaldo.despesas[i]) * 100) / 100; return acumulado; });
+                canvasSaldo.style.display = 'block';
+                if (painelSaldoChartInstance) painelSaldoChartInstance.destroy();
+                painelSaldoChartInstance = new Chart(canvasSaldo, { type: 'line', data: { labels: evSaldo.labels, datasets: [
+                    { data: saldoAcumulado, borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.25)', fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2 }
+                ] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => ' ' + ctx.label + ': ' + formatarMoeda(ctx.parsed.y) } } }, scales: { x: { display: false }, y: { display: false } }, events: ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'] } });
+            }
+        }
+
+        // Resumo do mês em números grandes (mesma soma da Principal).
+        const receitas = calcularReceitasMes();
+        const despesas = calcularDespesasMes();
+        const saldoMes = Math.round((receitas - despesas) * 100) / 100;
+        const elRec = getEl('painel-receitas'); if (elRec) elRec.textContent = formatarMoeda(receitas);
+        const elDes = getEl('painel-despesas'); if (elDes) elDes.textContent = formatarMoeda(despesas);
+        const elSal = getEl('painel-saldo'); if (elSal) { elSal.textContent = formatarMoeda(saldoMes); elSal.style.color = saldoMes < 0 ? '#dc2626' : 'var(--accent,#820AD1)'; }
+        const frase = getEl('painel-resumo-frase');
+        if (frase) {
+            frase.textContent = (receitas === 0 && despesas === 0)
+                ? 'Nenhum lançamento em ' + meses[mesAtual] + ' ainda — toque em “＋ Nova transação” acima para começar.'
+                : (saldoMes >= 0 ? '💰 Você economizou ' + formatarMoeda(saldoMes) + ' em ' + meses[mesAtual] + '.' : '⚠️ Você gastou ' + formatarMoeda(Math.abs(saldoMes)) + ' a mais do que ganhou em ' + meses[mesAtual] + '.');
+        }
+
+        // Barras receitas x despesas dos últimos 6 meses.
+        const canvasEv = getEl('grafico-painel-evolucao'); const vazioEv = getEl('empty-painel-evolucao'); const resumoEv = getEl('painel-evolucao-resumo');
+        if (canvasEv && vazioEv && resumoEv) {
+            const ev = calcularEvolucaoMensal();
+            const totalRec = ev.receitas.reduce((s, v) => s + v, 0);
+            const totalDes = ev.despesas.reduce((s, v) => s + v, 0);
+            const saldoPeriodo = Math.round((totalRec - totalDes) * 100) / 100;
+            resumoEv.textContent = (totalRec === 0 && totalDes === 0) ? '' : (saldoPeriodo > 0 ? '💰 Você economizou ' + formatarMoeda(saldoPeriodo) + ' nos últimos 6 meses.' : (saldoPeriodo < 0 ? '⚠️ Você gastou ' + formatarMoeda(Math.abs(saldoPeriodo)) + ' a mais do que ganhou nos últimos 6 meses.' : '⚖️ Receitas e despesas empatadas nos últimos 6 meses.'));
+            resumoEv.style.color = saldoPeriodo > 0 ? '#059669' : (saldoPeriodo < 0 ? '#dc2626' : '#6b7280');
+            if (totalRec === 0 && totalDes === 0) {
+                canvasEv.style.display = 'none'; vazioEv.style.display = 'block';
+                vazioEv.querySelector('p').textContent = '📈 Sem movimentações nos últimos 6 meses.';
+                if (painelEvolucaoChartInstance) { painelEvolucaoChartInstance.destroy(); painelEvolucaoChartInstance = null; }
+            } else if (typeof Chart === 'undefined') {
+                canvasEv.style.display = 'none'; vazioEv.style.display = 'block';
+                vazioEv.querySelector('p').textContent = '📈 O gráfico precisa de internet para carregar.';
+                if (painelEvolucaoChartInstance) { painelEvolucaoChartInstance.destroy(); painelEvolucaoChartInstance = null; }
+            } else if (visivel) {
+                canvasEv.style.display = 'block'; vazioEv.style.display = 'none';
+                if (painelEvolucaoChartInstance) painelEvolucaoChartInstance.destroy();
+                painelEvolucaoChartInstance = new Chart(canvasEv, { type: 'bar', data: { labels: ev.labels, datasets: [
+                    { label: 'Receitas', data: ev.receitas, backgroundColor: '#10b981' },
+                    { label: 'Despesas', data: ev.despesas, backgroundColor: '#ef4444' }
+                ] }, options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: corTextoGrafico } }, tooltip: { callbacks: { label: (ctx) => ' ' + ctx.dataset.label + ': ' + formatarMoeda(ctx.parsed.y) } } }, scales: { y: { ticks: { color: corTextoGrafico, callback: (v) => 'R$ ' + Number(v).toLocaleString('pt-BR') }, grid: { color: corGrade } }, x: { ticks: { color: corTextoGrafico }, grid: { display: false } } } } });
+            } else if (painelEvolucaoChartInstance) { painelEvolucaoChartInstance.destroy(); painelEvolucaoChartInstance = null; }
+        }
+
+        // Média diária no card de evolução (mesmo cálculo do card da
+        // Principal — quanto pode gastar por dia no mês atual, média gasta
+        // nos meses passados).
+        const g = calcularGastoDiario();
+        const elDia = getEl('painel-por-dia'); const elDiaRot = getEl('painel-media-rotulo');
+        if (elDia && elDiaRot) {
+            if (g.modo === 'passado') {
+                elDia.textContent = formatarMoeda(g.despesas === 0 ? 0 : g.valor);
+                elDiaRot.textContent = g.despesas === 0 ? 'Média diária (sem despesas)' : 'Média diária';
+            } else if (g.projetado <= 0) {
+                elDia.textContent = formatarMoeda(0);
+                elDiaRot.textContent = 'Pode gastar por dia (sem folga)';
+            } else {
+                elDia.textContent = formatarMoeda(g.valor);
+                elDiaRot.textContent = g.modo === 'atual' ? 'Pode gastar por dia (' + g.dias + ' dias restantes)' : 'Pode gastar por dia';
+            }
+        }
+
+        // Rosca de gastos por categoria do mês atual + legenda clicável.
+        const canvasCat = getEl('grafico-painel-categorias'); const vazioCat = getEl('empty-painel-categorias'); const listaCat = getEl('painel-categorias-lista');
+        if (canvasCat && vazioCat && listaCat) {
+            const gastos = calcularGastosPorCategoria();
+            const itens = Object.keys(gastos).map((nome, i) => ({ nome, valor: Math.round((Number(gastos[nome]) || 0) * 100) / 100, cor: corDaCategoria(nome, i) })).sort((a, b) => b.valor - a.valor);
+            const total = itens.reduce((s, x) => s + x.valor, 0);
+            if (itens.length === 0 || total === 0) {
+                canvasCat.style.display = 'none'; vazioCat.style.display = 'block';
+                listaCat.innerHTML = '';
+                if (painelCategoriasChartInstance) { painelCategoriasChartInstance.destroy(); painelCategoriasChartInstance = null; }
+            } else if (typeof Chart === 'undefined') {
+                canvasCat.style.display = 'none'; vazioCat.style.display = 'block';
+                vazioCat.querySelector('p').textContent = '🍕 O gráfico precisa de internet para carregar — a lista abaixo já mostra tudo.';
+                if (painelCategoriasChartInstance) { painelCategoriasChartInstance.destroy(); painelCategoriasChartInstance = null; }
+            } else if (visivel) {
+                canvasCat.style.display = 'block'; vazioCat.style.display = 'none';
+                if (painelCategoriasChartInstance) painelCategoriasChartInstance.destroy();
+                painelCategoriasChartInstance = new Chart(canvasCat, { type: 'doughnut', data: { labels: itens.map(x => x.nome), datasets: [{ data: itens.map(x => x.valor), backgroundColor: itens.map(x => x.cor), borderWidth: 2, borderColor: escuro ? '#1f2937' : '#ffffff' }] }, options: { responsive: true, cutout: '55%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => ' ' + ctx.label + ': ' + formatarMoeda(ctx.parsed) + ' (' + Math.round(ctx.parsed / total * 100) + '%)' } } } } });
+            } else if (painelCategoriasChartInstance) { painelCategoriasChartInstance.destroy(); painelCategoriasChartInstance = null; }
+            listaCat.innerHTML = itens.slice(0, 4).map(x => {
+                const pct = total > 0 ? Math.round(x.valor / total * 100) : 0;
+                return '<div data-categoria-filtro="' + escapar(x.nome) + '" style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f3f4f6;cursor:pointer;" title="Ver transações de ' + escapar(x.nome) + '">'
+                    + '<span style="color:' + x.cor + ';font-size:16px;">●</span>'
+                    + '<span style="flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapar(x.nome) + '</span>'
+                    + '<span style="font-size:13px;color:#6b7280;">' + pct + '%</span>'
+                    + '<strong>' + formatarMoeda(x.valor) + '</strong></div>';
+            }).join('') + (itens.length > 4 ? '<p style="margin:8px 0 0;font-size:13px;color:#6b7280;text-align:center;">e mais ' + (itens.length - 4) + ' categoria(s).</p>' : '')
+            + (itens.length ? '<p style="margin:12px 0 0;font-size:13px;color:#6b7280;text-align:center;">🏆 ' + escapar(itens[0].nome) + ' é a maior fatia: ' + formatarMoeda(itens[0].valor) + ' (' + Math.round(itens[0].valor / total * 100) + '% das despesas).</p>' : '');
+        }
+
+        // Transações recentes do mês (layout de referência): as 3 últimas,
+        // com valor em verde (+) ou vermelho (−); tocar abre para editar.
+        const transBox = getEl('painel-transacoes-conteudo');
+        if (transBox) {
+            const doMes = transacoes
+                .filter(t => !t.transferencia && (() => { const d = new Date((t.data || '') + 'T00:00:00'); return !isNaN(d) && d.getMonth() === mesAtual && d.getFullYear() === anoAtual; })())
+                .sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')) || String(b.id || '').localeCompare(String(a.id || '')));
+            if (doMes.length === 0) {
+                transBox.innerHTML = '<div class="empty-state"><p>💳 Nenhuma transação este mês.</p><p style="font-size:14px;color:#6b7280;">Toque em “＋ Nova transação” para lançar a primeira.</p></div>';
+            } else {
+                transBox.innerHTML = doMes.slice(0, 3).map((t, i) => {
+                    const valor = Number(t.valor) || 0;
+                    const ehReceita = t.tipo === 'receita';
+                    const dataFmt = (() => { const d = new Date((t.data || '') + 'T00:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); })();
+                    const borda = i < Math.min(3, doMes.length) - 1 ? 'border-bottom:1px solid #f3f4f6;' : '';
+                    return '<div data-editar-transacao="' + escapar(t.id) + '" style="display:flex;align-items:center;gap:12px;padding:10px 0;' + borda + 'cursor:pointer;" title="Editar">'
+                        + '<span style="font-size:22px;">' + (ehReceita ? '💰' : '🛒') + '</span>'
+                        + '<div style="flex:1;min-width:0;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapar(t.descricao || t.categoria || (ehReceita ? 'Receita' : 'Despesa')) + '</div>'
+                        + '<div style="font-size:13px;color:#6b7280;">' + escapar(t.categoria || '') + (dataFmt ? ' • ' + dataFmt : '') + '</div></div>'
+                        + '<div style="font-weight:700;color:' + (ehReceita ? '#059669' : '#dc2626') + ';flex-shrink:0;">' + (ehReceita ? '+' : '−') + ' ' + formatarMoeda(valor) + '</div></div>';
+                }).join('') + (doMes.length > 3 ? '<p style="margin:12px 0 0;font-size:14px;color:#6b7280;text-align:center;">+ ' + (doMes.length - 3) + ' outra(s) transação(ões) neste mês.</p>' : '');
+            }
+        }
+
+        // Metas com barra de progresso — caixinha em destaque, depois as extras.
+        const metasBox = getEl('painel-metas-conteudo');
+        if (metasBox) {
+            const todasMetas = [];
+            if (metaEconomia && Number(metaEconomia.alvo) > 0) todasMetas.push({ nome: metaEconomia.nome || 'Caixinha', alvo: Number(metaEconomia.alvo) || 0, guardado: Math.max(0, Number(metaEconomia.guardado) || 0), principal: true });
+            (Array.isArray(metasExtras) ? metasExtras : []).forEach(m => { const n = normalizarMeta(m); if (n && n.alvo > 0) todasMetas.push({ nome: n.nome, alvo: n.alvo, guardado: n.guardado, principal: false }); });
+            if (todasMetas.length === 0) {
+                metasBox.innerHTML = '<div class="empty-state"><p>🎯 Nenhuma meta definida.</p><p style="font-size:14px;color:#6b7280;">Defina um objetivo — uma viagem, a reserva de emergência, a caixinha — e acompanhe quanto falta.</p><button class="btn-acao destaque" data-acao-meta="criar" style="margin-top:12px;">＋ Criar minha meta</button></div>';
+            } else {
+                metasBox.innerHTML = todasMetas.map((m, idx) => {
+                    const pct = m.alvo > 0 ? Math.min(100, Math.round(m.guardado / m.alvo * 100)) : 0;
+                    const falta = Math.max(0, Math.round((m.alvo - m.guardado) * 100) / 100);
+                    const alcancada = m.guardado >= m.alvo;
+                    return '<div style="' + (idx > 0 ? 'margin-top:16px;padding-top:16px;border-top:1px solid #e5e7eb;' : '') + '">'
+                        + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;"><strong style="font-size:17px;">' + (m.principal ? '🎯 ' : '') + escapar(m.nome) + (m.principal ? ' <span style="font-size:12px;background:#f3e8ff;color:#6b21a8;border-radius:8px;padding:2px 6px;">Caixinha</span>' : '') + '</strong><span style="font-size:14px;color:#6b7280;">' + pct + '%</span></div>'
+                        + '<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:15px;"><span>' + formatarMoeda(m.guardado) + ' guardados</span><span style="color:#6b7280;">de ' + formatarMoeda(m.alvo) + '</span></div>'
+                        + '<div class="limite-barra-container"><div class="limite-barra"><div class="limite-barra-preenchida" style="width:' + pct + '%;background:' + (alcancada ? '#f59e0b' : 'var(--accent,#820AD1)') + ';"></div></div></div>'
+                        + '<p style="margin:8px 0 0;font-size:14px;text-align:center;font-weight:600;">' + (alcancada ? '🎉 Meta alcançada! Parabéns!' : 'Faltam <span style="color:#dc2626;">' + formatarMoeda(falta) + '</span> para a meta') + '</p></div>';
+                }).join('');
+            }
+        }
+
+        // Orçamentos do mês com status — mesmos limites do card da Principal.
+        const orcBox = getEl('painel-orcamentos-conteudo');
+        if (orcBox) {
+            const gastos = calcularGastosPorCategoria();
+            const itens = categorias.filter(c => orcamentos[c.nome]).map(cat => {
+                const limite = Number(orcamentos[cat.nome]) || 0;
+                const gasto = Math.round((Number(gastos[cat.nome]) || 0) * 100) / 100;
+                return { nome: cat.nome, cor: cat.cor || '#059669', limite, gasto, pct: limite > 0 ? (gasto / limite) * 100 : 0 };
+            }).sort((a, b) => b.pct - a.pct);
+            const gastoTotalMes = calcularDespesasMes();
+            if (itens.length === 0 && !orcamentoTotal) {
+                orcBox.innerHTML = '<div class="empty-state"><p>📝 Nenhum orçamento definido ainda.</p><button id="painel-btn-definir-orcamentos" class="btn-outline">DEFINIR ORÇAMENTOS</button></div>';
+                const b = getEl('painel-btn-definir-orcamentos'); if (b) b.addEventListener('click', () => abrirModalPlanejamento());
+            } else {
+                let html = '';
+                if (orcamentoTotal > 0) {
+                    const pctTotal = (gastoTotalMes / orcamentoTotal) * 100;
+                    const statusTotal = gastoTotalMes > orcamentoTotal ? '🔴 Estourado' : (pctTotal >= 80 ? '🟡 Perto do limite' : '✅ Dentro do limite');
+                    html += '<div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">'
+                        + '<div style="display:flex;justify-content:space-between;gap:8px;"><span style="font-weight:700;">💰 Orçamento total do mês</span><span style="font-weight:700;flex-shrink:0;">' + formatarMoeda(gastoTotalMes) + ' / ' + formatarMoeda(orcamentoTotal) + '</span></div>'
+                        + '<div class="limite-barra-container" style="margin:8px 0 4px;"><div class="limite-barra"><div class="limite-barra-preenchida" style="width:' + Math.min(pctTotal, 100) + '%;background:' + (gastoTotalMes > orcamentoTotal ? '#dc2626' : (pctTotal >= 80 ? '#d97706' : '#059669')) + ';"></div></div></div>'
+                        + '<div style="font-size:13px;display:flex;justify-content:space-between;gap:8px;"><span>' + Math.round(pctTotal) + '% do teto</span><span style="font-weight:700;">' + statusTotal + '</span></div></div>';
+                }
+                itens.forEach((item, idx) => {
+                    const status = item.gasto > item.limite ? '🔴 Estourado' : (item.pct >= 80 ? '🟡 Perto do limite' : '✅ Dentro do limite');
+                    const corBarra = item.gasto > item.limite ? '#dc2626' : (item.pct >= 80 ? '#d97706' : '#059669');
+                    const borda = idx < itens.length - 1 ? 'border-bottom:1px solid #f3f4f6;' : '';
+                    html += '<div data-categoria-filtro="' + escapar(item.nome) + '" style="padding:10px 0;' + borda + 'cursor:pointer;" title="Ver transações de ' + escapar(item.nome) + '">'
+                        + '<div style="display:flex;justify-content:space-between;gap:8px;"><span style="font-weight:600;"><span style="color:' + item.cor + ';">●</span> ' + escapar(item.nome) + '</span><span style="font-weight:700;flex-shrink:0;">' + formatarMoeda(item.gasto) + ' / ' + formatarMoeda(item.limite) + '</span></div>'
+                        + '<div class="limite-barra-container" style="margin:8px 0 4px;"><div class="limite-barra"><div class="limite-barra-preenchida" style="width:' + Math.min(item.pct, 100) + '%;background:' + corBarra + ';"></div></div></div>'
+                        + '<div style="font-size:13px;display:flex;justify-content:space-between;gap:8px;"><span>' + Math.round(item.pct) + '% do limite</span><span style="font-weight:700;">' + status + '</span></div></div>';
+                });
+                const estourados = itens.filter(i => i.gasto > i.limite).length;
+                const perto = itens.filter(i => i.gasto <= i.limite && i.pct >= 80).length;
+                let resumoOrc = '';
+                if (itens.length === 0) resumoOrc = 'Gasto ' + formatarMoeda(gastoTotalMes) + ' de ' + formatarMoeda(orcamentoTotal) + ' em ' + meses[mesAtual] + '.';
+                else if (estourados === 0 && perto === 0) resumoOrc = '✅ Todos os orçamentos dentro do limite.';
+                else { if (estourados > 0) resumoOrc += '🔴 ' + estourados + ' de ' + itens.length + ' estourado(s). '; if (perto > 0) resumoOrc += '🟡 ' + perto + ' perto do limite (80%).'; }
+                html += '<p style="margin:12px 0 0;font-size:14px;text-align:center;">' + resumoOrc + '</p>';
+                orcBox.innerHTML = html;
+            }
+        }
+
+        // Próximos vencimentos nos próximos 7 dias (a partir de hoje — não
+        // segue a navegação de mês, como o card da Principal).
+        const vencBox = getEl('painel-vencimentos-conteudo');
+        if (vencBox) {
+            const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+            const limite7 = new Date(hoje); limite7.setDate(limite7.getDate() + 7);
+            const itens = calcularProximosVencimentos().filter(x => x.data && x.data <= limite7);
+            if (itens.length === 0) {
+                vencBox.innerHTML = '<div class="empty-state"><p>🎉 Nenhum vencimento nos próximos 7 dias.</p></div>';
+            } else {
+                vencBox.innerHTML = itens.map((item, i) => {
+                    const rotulo = rotuloVencimento(item.data);
+                    const borda = i < itens.length - 1 ? 'border-bottom:1px solid #f3f4f6;' : '';
+                    const icone = item.tipo === 'cartao' ? '💳' : (item.aPagar ? '📤' : '📥');
+                    return '<div data-vencimento="' + item.tipo + ':' + escapar(item.id) + '" style="display:flex;align-items:center;gap:12px;padding:10px 0;' + borda + 'cursor:pointer;" title="Abrir">'
+                        + '<span style="font-size:22px;">' + icone + '</span>'
+                        + '<div style="flex:1;min-width:0;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapar(item.nome) + '</div>'
+                        + '<div style="font-size:13px;font-weight:600;color:' + (rotulo.urgente ? '#dc2626' : '#6b7280') + ';">' + rotulo.texto + '</div></div>'
+                        + '<div style="text-align:right;flex-shrink:0;"><div style="font-weight:700;">' + formatarMoeda(item.valor) + '</div>'
+                        + '<div style="font-size:13px;color:#6b7280;">' + item.rotuloValor + '</div></div></div>';
+                }).join('');
+            }
+        }
+
+        // As 3 maiores despesas do mês.
+        const maioresBox = getEl('painel-maiores-conteudo');
+        if (maioresBox) {
+            const despesasMes = despesasMesOrdenadas();
+            if (despesasMes.length === 0) {
+                maioresBox.innerHTML = '<div class="empty-state"><p>💸 Nenhuma despesa este mês.</p><p style="font-size:14px;color:#6b7280;">Seus maiores gastos vão aparecer aqui.</p></div>';
+            } else {
+                const total = despesasMes.reduce((s, t) => s + (Number(t.valor) || 0), 0);
+                const top = despesasMes.slice(0, 3);
+                const medalhas = ['🥇', '🥈', '🥉'];
+                maioresBox.innerHTML = top.map((t, i) => {
+                    const valor = Number(t.valor) || 0;
+                    const pct = total > 0 ? Math.round((valor / total) * 100) : 0;
+                    const dataFmt = (() => { const d = new Date((t.data || '') + 'T00:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); })();
+                    const borda = i < top.length - 1 ? 'border-bottom:1px solid #f3f4f6;' : '';
+                    return '<div data-maior-gasto style="display:flex;align-items:center;gap:12px;padding:10px 0;' + borda + 'cursor:pointer;" title="Ver transações do mês">'
+                        + '<span style="font-size:22px;">' + medalhas[i] + '</span>'
+                        + '<div style="flex:1;min-width:0;"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapar(t.descricao || t.categoria || 'Despesa') + '</div>'
+                        + '<div style="font-size:13px;color:#6b7280;">' + escapar(t.categoria || '') + (dataFmt ? ' • ' + dataFmt : '') + '</div></div>'
+                        + '<div style="text-align:right;flex-shrink:0;"><div style="font-weight:700;color:#dc2626;">' + formatarMoeda(valor) + '</div>'
+                        + '<div style="font-size:13px;color:#6b7280;">' + pct + '% do mês</div></div></div>';
+                }).join('');
+            }
+        }
     }
 
     // Mini-gráfico do saldo no cartão principal, estilo Zeno: linha verde da
@@ -2203,12 +2490,17 @@
             : formatarMoeda(troco.total) + ' de troco guardado na ' + (metaEconomia.nome || 'meta') + '! 🪙');
     }
 
+    // Despesas do mês exibido, da maior para a menor — usada pelo card de
+    // maiores gastos da Principal e pelo Painel (v3.76.0).
+    function despesasMesOrdenadas() {
+        return transacoes
+            .filter(t => t.tipo === 'despesa' && !t.transferencia && (() => { const d = new Date((t.data || '') + 'T00:00:00'); return !isNaN(d) && d.getMonth() === mesAtual && d.getFullYear() === anoAtual; })())
+            .sort((a, b) => (Number(b.valor) || 0) - (Number(a.valor) || 0));
+    }
     function renderizarMaioresGastos() {
         const conteudo = getEl('maiores-gastos-conteudo');
         if (!conteudo) return;
-        const despesasMes = transacoes
-            .filter(t => t.tipo === 'despesa' && !t.transferencia && (() => { const d = new Date((t.data || '') + 'T00:00:00'); return !isNaN(d) && d.getMonth() === mesAtual && d.getFullYear() === anoAtual; })())
-            .sort((a, b) => (Number(b.valor) || 0) - (Number(a.valor) || 0));
+        const despesasMes = despesasMesOrdenadas();
         if (despesasMes.length === 0) {
             conteudo.innerHTML = '<div class="empty-state"><p>💸 Nenhuma despesa este mês.</p><p style="font-size:14px;color:#6b7280;">Seus maiores gastos vão aparecer aqui.</p></div>';
             return;
@@ -3722,6 +4014,7 @@
         const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
         getEl('mes-atual-titulo').textContent = meses[mesAtual];
         getEl('mes-transacoes-titulo').textContent = meses[mesAtual] + ' ' + anoAtual;
+        const selMesPainel = getEl('painel-mes-select'); if (selMesPainel) selMesPainel.value = String(mesAtual);
         document.querySelectorAll('.mes-chip').forEach(chip => chip.classList.toggle('ativo', parseInt(chip.dataset.mes) === mesAtual));
     }
     // ---------- ÍCONES DE BANCOS (v3.75.0) ----------
@@ -4117,7 +4410,7 @@
         const ctx = getEl('grafico-planejamento'); if (!ctx) return;
         planejamentoChartInstance = new Chart(ctx.getContext('2d'), { type: 'bar', data: { labels: categoriasPlanejadas.map(c => c.nome), datasets: [{ label: 'Gasto', data: categoriasPlanejadas.map(c => gastos[c.nome] || 0), backgroundColor: '#f97316' }, { label: 'Limite', data: categoriasPlanejadas.map(c => orcamentos[c.nome]), backgroundColor: '#3b82f6' }] }, options: { responsive: true } });
     }
-    function atualizarTudo() { historicoPrecoAberto = null; atualizarCabecalho(); renderizarDashboard(); renderizarTransacoesAgrupadas(); renderizarEmprestimos(); if (getEl('tela-planejamento').classList.contains('ativa')) renderizarPlanejamento(); }
+    function atualizarTudo() { historicoPrecoAberto = null; atualizarCabecalho(); renderizarDashboard(); renderizarPainel(); renderizarTransacoesAgrupadas(); renderizarEmprestimos(); if (getEl('tela-planejamento').classList.contains('ativa')) renderizarPlanejamento(); }
     function abrirModal(modalOverlay) { if (!modalOverlay) return; modalOverlay.style.display = 'flex'; setTimeout(() => modalOverlay.classList.add('ativo'), 10); }
     function fecharModal(modalOverlay) { if (!modalOverlay) return; modalOverlay.classList.remove('ativo'); setTimeout(() => { modalOverlay.style.display = 'none'; }, 300); }
 
@@ -5071,6 +5364,25 @@
             salvarLocal(); fecharModal(getEl('modal-atalho')); renderizarAtalhos(); toast('Atalho criado! Toque em "Lançar" para registrar. ⚡');
         });
         getEl('fab-adicionar').addEventListener('click', () => abrirModalTransacao(null));
+        // Painel (v3.76.0): herói (olho + seletor de mês), ações em destaque,
+        // "Ver todas" e os atalhos do fim da tela.
+        const btnOlhoPainel = getEl('painel-btn-olho');
+        if (btnOlhoPainel) btnOlhoPainel.addEventListener('click', () => { const olho = getEl('btn-ocultar-valores'); if (olho) olho.click(); btnOlhoPainel.textContent = document.body.classList.contains('valores-ocultos') ? '🙈' : '👁️'; });
+        const btnPainelMesAnt = getEl('painel-mes-anterior'); if (btnPainelMesAnt) btnPainelMesAnt.addEventListener('click', () => navegarMes(-1));
+        const btnPainelMesProx = getEl('painel-mes-proximo'); if (btnPainelMesProx) btnPainelMesProx.addEventListener('click', () => navegarMes(1));
+        const selPainelMes = getEl('painel-mes-select');
+        if (selPainelMes) selPainelMes.addEventListener('change', () => { filtroDiaTransacao = ''; filtroSemanaTransacao = null; mesAnteriorSelecao = mesAtual; anoAnteriorSelecao = anoAtual; mesAtual = parseInt(selPainelMes.value, 10) || 0; atualizarTudo(); });
+        const btnPainelAcaoNova = getEl('painel-acao-nova'); if (btnPainelAcaoNova) btnPainelAcaoNova.addEventListener('click', () => abrirModalTransacao(null));
+        const btnPainelAcaoRel = getEl('painel-acao-relatorios'); if (btnPainelAcaoRel) btnPainelAcaoRel.addEventListener('click', () => { const item = document.querySelector('.menu-item[data-tela="planejamento"]'); if (item) item.click(); });
+        const linkPainelCat = getEl('painel-categorias-ver');
+        if (linkPainelCat) linkPainelCat.addEventListener('click', (e) => { e.preventDefault(); const item = document.querySelector('.menu-item[data-tela="principal"]'); if (item) item.click(); const card = getEl('card-despesas-categoria'); if (card && typeof card.scrollIntoView === 'function') card.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        const linkPainelTrans = getEl('painel-transacoes-ver');
+        if (linkPainelTrans) linkPainelTrans.addEventListener('click', (e) => { e.preventDefault(); const item = document.querySelector('.menu-item[data-tela="transacoes"]'); if (item) item.click(); });
+        // Atalhos do Painel (v3.76.0): nova transação, extrato e Principal.
+        const btnPainelNovo = getEl('painel-nova-transacao'); if (btnPainelNovo) btnPainelNovo.addEventListener('click', () => abrirModalTransacao(null));
+        const btnPainelExtrato = getEl('painel-ver-extrato'); if (btnPainelExtrato) btnPainelExtrato.addEventListener('click', () => { const item = document.querySelector('.menu-item[data-tela="transacoes"]'); if (item) item.click(); });
+        const btnPainelPrincipal = getEl('painel-ir-principal'); if (btnPainelPrincipal) btnPainelPrincipal.addEventListener('click', () => { const item = document.querySelector('.menu-item[data-tela="principal"]'); if (item) item.click(); });
+        const linkPainelMetas = getEl('painel-metas-ver'); if (linkPainelMetas) linkPainelMetas.addEventListener('click', (e) => { e.preventDefault(); const item = document.querySelector('.menu-item[data-tela="principal"]'); if (item) item.click(); const card = getEl('card-meta'); if (card && typeof card.scrollIntoView === 'function') card.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
         // Ações rápidas estilo banco (v3.73.0): só atalhos para funções que já
         // existem — Pix e Pagar abrem o lançamento como despesa (Pix já com a
         // descrição preenchida), Depositar como receita, Transferir abre a
@@ -5459,6 +5771,7 @@
             getEl('tela-' + tela).classList.add('ativa');
             document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('ativo')); item.classList.add('ativo');
             if (tela === 'planejamento') renderizarPlanejamento();
+            if (tela === 'painel') renderizarPainel();
         }));
         getEl('tipo-receita-btn').addEventListener('click', () => { tipoTransacaoAtual = 'receita'; getEl('modal-titulo').textContent = editandoTransacaoId ? 'Editar receita' : 'Nova receita'; getEl('tipo-receita-btn').classList.add('ativo'); getEl('tipo-despesa-btn').classList.remove('ativo'); const l = getEl('modal-recebido').closest('label'); if (l) l.style.display = 'flex'; });
         getEl('tipo-despesa-btn').addEventListener('click', () => { tipoTransacaoAtual = 'despesa'; getEl('modal-titulo').textContent = editandoTransacaoId ? 'Editar despesa' : 'Nova despesa'; getEl('tipo-despesa-btn').classList.add('ativo'); getEl('tipo-receita-btn').classList.remove('ativo'); const l = getEl('modal-recebido').closest('label'); if (l) l.style.display = 'none'; });
@@ -5590,8 +5903,8 @@
             const digitando = alvo && (alvo.tagName === 'INPUT' || alvo.tagName === 'SELECT' || alvo.tagName === 'TEXTAREA' || alvo.isContentEditable);
             if (e.key === 'Escape') { document.querySelectorAll('.modal-overlay.ativo').forEach(m => fecharModal(m)); return; }
             if (digitando || e.ctrlKey || e.metaKey || e.altKey) return;
-            const telas = ['principal', 'transacoes', 'planejamento', 'perfil'];
-            if (e.key >= '1' && e.key <= '4') { const item = document.querySelector('.menu-item[data-tela="' + telas[Number(e.key) - 1] + '"]'); if (item) item.click(); }
+            const telas = ['principal', 'painel', 'transacoes', 'planejamento', 'perfil'];
+            if (e.key >= '1' && e.key <= '5') { const item = document.querySelector('.menu-item[data-tela="' + telas[Number(e.key) - 1] + '"]'); if (item) item.click(); }
             else if (e.key === 'n' || e.key === 'N') { abrirModalTransacao(); }
             else if (e.key === 'b' || e.key === 'B') { const b = getEl('busca-global'); if (b) { b.focus(); e.preventDefault(); } }
         });
@@ -5613,7 +5926,7 @@
         try {
             const params = new URLSearchParams(window.location.search);
             const telaParam = params.get('tela');
-            if (telaParam && ['principal', 'transacoes', 'planejamento', 'perfil'].includes(telaParam)) { const item = document.querySelector('.menu-item[data-tela="' + telaParam + '"]'); if (item) item.click(); }
+            if (telaParam && ['principal', 'painel', 'transacoes', 'planejamento', 'perfil'].includes(telaParam)) { const item = document.querySelector('.menu-item[data-tela="' + telaParam + '"]'); if (item) item.click(); }
             if (params.get('novo') === '1') abrirModalTransacao();
         } catch (e) {}
         getEl('btn-login-google').addEventListener('click', async () => { if (fb && fb.loginComGoogle) { try { await fb.loginComGoogle(); } catch (e) { toast('Login do Google indisponível offline.'); } } else toast('Login do Google indisponível offline. Use o modo local.'); });

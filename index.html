@@ -84,7 +84,7 @@
         <div style="margin:12px 0;">
             <input type="text" id="busca-global" placeholder="🔍 Buscar lançamento, conta ou meta... (tecla B)" style="margin:0;">
             <div id="busca-global-resultados"></div>
-            <p style="font-size:12px;color:#6b7280;margin:4px 0 0;">Atalhos: N novo lançamento • B buscar • 1–4 telas • Esc fechar</p>
+            <p style="font-size:12px;color:#6b7280;margin:4px 0 0;">Atalhos: N novo lançamento • B buscar • 1–5 telas • Esc fechar</p>
         </div>
 
         <!-- CAIXINHA (META) — sempre visível no topo -->
@@ -397,6 +397,114 @@
         </section>
     </div>
 
+    <!-- TELA PAINEL -->
+    <div id="tela-painel" class="tela">
+        <!-- Saudação (layout de referência do Victor, valores são do próprio app) -->
+        <div class="painel-saudacao">
+            <div class="painel-avatar">🐷</div>
+            <div class="painel-saudacao-texto">
+                <div class="painel-saudacao-titulo">Olá, Victor! 👋</div>
+                <div class="painel-saudacao-sub">Vamos juntos cuidar do seu dinheiro hoje.</div>
+            </div>
+        </div>
+
+        <!-- Herói: dinheiro total + mês + evolução do saldo -->
+        <div class="painel-heroi">
+            <div class="painel-heroi-topo">
+                <span class="painel-heroi-rotulo">Seu dinheiro total <button class="painel-olho" id="painel-btn-olho" type="button" title="Mostrar/ocultar valores" aria-label="Ocultar valores">👁️</button></span>
+                <span class="painel-mes-pill">
+                    <button class="painel-mes-seta" id="painel-mes-anterior" type="button" aria-label="Mês anterior">‹</button>
+                    <select id="painel-mes-select" aria-label="Escolher mês">
+                        <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+                    </select>
+                    <button class="painel-mes-seta" id="painel-mes-proximo" type="button" aria-label="Próximo mês">›</button>
+                </span>
+            </div>
+            <div class="painel-heroi-valor" id="painel-saldo-total">R$ 0,00</div>
+            <div class="painel-heroi-delta" id="painel-delta-mes"></div>
+            <div class="painel-heroi-grafico"><canvas id="grafico-painel-saldo"></canvas></div>
+        </div>
+
+        <!-- Ações em destaque -->
+        <div class="painel-acoes">
+            <button class="painel-acao" id="painel-acao-nova" type="button">
+                <span class="painel-acao-icone">＋</span>
+                <span class="painel-acao-texto"><strong>Nova transação</strong><small>Receita ou gasto</small></span>
+                <span class="painel-acao-seta">›</span>
+            </button>
+            <button class="painel-acao" id="painel-acao-relatorios" type="button">
+                <span class="painel-acao-icone">📊</span>
+                <span class="painel-acao-texto"><strong>Ver relatórios</strong><small>Análises e gráficos</small></span>
+                <span class="painel-acao-seta">›</span>
+            </button>
+        </div>
+
+        <!-- Resumo do mês em 3 números -->
+        <div class="painel-resumo">
+            <div class="painel-numero-bloco"><div class="painel-numero-rotulo">Receitas ↗</div><div class="painel-numero" id="painel-receitas" style="color:#059669;">R$ 0,00</div></div>
+            <div class="painel-numero-bloco"><div class="painel-numero-rotulo">Despesas ↘</div><div class="painel-numero" id="painel-despesas" style="color:#dc2626;">R$ 0,00</div></div>
+            <div class="painel-numero-bloco"><div class="painel-numero-rotulo">Saldo do mês ↗</div><div class="painel-numero" id="painel-saldo" style="color:var(--accent,#820AD1);">R$ 0,00</div></div>
+        </div>
+        <p id="painel-resumo-frase" style="margin:0 0 20px;font-size:14px;color:#6b7280;text-align:center;"></p>
+
+        <!-- Dupla: rosca de categorias + evolução -->
+        <div class="painel-dupla">
+            <div class="card painel-dupla-card">
+                <div class="card-header"><h3>🍕 Gastos por categoria</h3><a href="#" id="painel-categorias-ver">Ver todas</a></div>
+                <canvas id="grafico-painel-categorias"></canvas>
+                <div class="empty-state" id="empty-painel-categorias" style="display:none;"><p>🍕 Nenhuma despesa este mês.</p></div>
+                <div id="painel-categorias-lista"></div>
+            </div>
+            <div class="card painel-dupla-card">
+                <div class="card-header"><h3>📈 Evolução dos gastos</h3></div>
+                <canvas id="grafico-painel-evolucao"></canvas>
+                <div class="empty-state" id="empty-painel-evolucao" style="display:none;"><p>📈 Sem movimentações nos últimos 6 meses.</p></div>
+                <p id="painel-evolucao-resumo" style="margin:12px 0 0;font-size:13px;text-align:center;"></p>
+                <div class="painel-media-diaria"><div class="painel-media-rotulo" id="painel-media-rotulo">Pode gastar por dia</div><div class="painel-media-valor" id="painel-por-dia">R$ 0,00</div></div>
+            </div>
+        </div>
+
+        <!-- Transações recentes do mês -->
+        <div class="card">
+            <div class="card-header"><h3>💳 Transações</h3><a href="#" id="painel-transacoes-ver">Ver todas</a></div>
+            <div id="painel-transacoes-conteudo"></div>
+        </div>
+
+        <!-- Metas -->
+        <div class="card">
+            <div class="card-header"><h3>🎯 Metas</h3><a href="#" id="painel-metas-ver">Ver todas</a></div>
+            <div id="painel-metas-conteudo"></div>
+        </div>
+
+        <!-- Orçamentos -->
+        <div class="card">
+            <div class="card-header"><h3>💰 Orçamentos do mês</h3></div>
+            <div id="painel-orcamentos-conteudo"></div>
+        </div>
+
+        <!-- Próximos vencimentos (7 dias) -->
+        <div class="card">
+            <div class="card-header"><h3>⏰ Próximos vencimentos (7 dias)</h3></div>
+            <div id="painel-vencimentos-conteudo"></div>
+        </div>
+
+        <!-- Maiores despesas -->
+        <div class="card">
+            <div class="card-header"><h3>💸 Maiores despesas do mês</h3></div>
+            <div id="painel-maiores-conteudo"></div>
+        </div>
+
+        <!-- Atalhos -->
+        <div class="card">
+            <div class="card-header"><h3>⚡ Atalhos</h3></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn-acao destaque" id="painel-nova-transacao" style="flex:1;min-width:140px;">＋ Nova transação</button>
+                <button class="btn-acao" id="painel-ver-extrato" style="flex:1;min-width:120px;">📋 Ver extrato</button>
+                <button class="btn-acao" id="painel-ir-principal" style="flex:1;min-width:120px;">🏠 Principal</button>
+            </div>
+        </div>
+    </div>
+
     <!-- TELA TRANSAÇÕES -->
     <div id="tela-transacoes" class="tela">
         <div class="cabecalho-ano">
@@ -527,6 +635,7 @@
 <!-- MENU INFERIOR -->
 <nav class="menu-inferior">
     <button class="menu-item ativo" data-tela="principal"><span>🏠</span>Principal</button>
+    <button class="menu-item" data-tela="painel"><span>📊</span>Painel</button>
     <button class="menu-item" data-tela="transacoes"><span>📋</span>Transações</button>
     <button class="menu-item" data-tela="planejamento"><span>📊</span>Planejamento</button>
     <button class="menu-item" data-tela="perfil"><span>👤</span>Perfil</button>
